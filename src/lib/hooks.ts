@@ -139,6 +139,20 @@ export function useSubmission(network: Network, id: string) {
   });
 }
 
+export function useSubmissions(
+  network: Network,
+  params: { page?: number; limit?: number; status?: string } = {},
+) {
+  return useQuery({
+    queryKey: ["submissions", network, params],
+    queryFn: () =>
+      apiFetch<Paginated<Submission>>("/submissions", {
+        network,
+        query: params,
+      }),
+  });
+}
+
 export function useSubmissionReplays(network: Network, id: string) {
   return useQuery({
     queryKey: ["submission-replays", network, id],
@@ -339,10 +353,11 @@ export function useRunDemo(network: Network) {
         method: "POST",
         query: input.fresh ? { fresh: "true" } : {},
       }),
-    onSuccess: () => {
+    onSuccess: async () => {
       toast.success(
         "Demo complete: attack reproduced, bounty paid, patch verified.",
       );
+      await invalidateAll(client);
     },
     onError: (error) => toast.error(errorMessage(error)),
   });

@@ -10,6 +10,8 @@ import { buttonClass } from "@/components/ui";
 
 const links = [
   { href: "/bounties", label: "Bounties" },
+  { href: "/hunters", label: "Hunters" },
+  { href: "/submissions", label: "Submissions" },
   { href: "/demo", label: "Demo" },
   { href: "/log", label: "Public log" },
   { href: "/docs", label: "Docs" },

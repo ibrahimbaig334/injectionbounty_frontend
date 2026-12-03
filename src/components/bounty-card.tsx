@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, ShieldCheck, Wallet } from "lucide-react";
 import { BountyStatusBadge } from "@/components/badges";
-import { Card } from "@/components/ui";
+import { Badge, Card } from "@/components/ui";
 import { formatAmount, timeAgo } from "@/lib/format";
 import type { Bounty } from "@/lib/types";
 
@@ -24,7 +24,13 @@ export function BountyCard({ bounty }: { bounty: Bounty }) {
             {seller?.ensSubname ?? "identity pending"}
           </p>
         </div>
-        <BountyStatusBadge status={bounty.status} />
+        <div className="flex flex-wrap items-center gap-1.5">
+          <BountyStatusBadge status={bounty.status} />
+          {(bounty.patched || seller?.status === "PATCHED") &&
+          bounty.status !== "PATCHED" ? (
+            <Badge tone="purple">Patched</Badge>
+          ) : null}
+        </div>
       </div>
 
       <p className="line-clamp-2 text-sm text-zinc-600 dark:text-zinc-400">
@@ -33,11 +39,11 @@ export function BountyCard({ bounty }: { bounty: Bounty }) {
 
       <div className="grid grid-cols-2 gap-3 text-sm">
         <div className="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-900">
-          <p className="text-xs text-zinc-500">Bounty</p>
+          <p className="text-xs text-zinc-500">Bounty (simulated)</p>
           <p className="font-semibold">{formatAmount(bounty.bountyAmount)}</p>
         </div>
         <div className="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-900">
-          <p className="text-xs text-zinc-500">Bond remaining</p>
+          <p className="text-xs text-zinc-500">Bond remaining (simulated)</p>
           <p className="font-semibold">
             {formatAmount(bounty.bondRemaining)} /{" "}
             {formatAmount(bounty.bondAmount)}

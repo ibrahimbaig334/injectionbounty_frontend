@@ -11,7 +11,14 @@ import {
   PlayCircle,
 } from "lucide-react";
 import { VerdictBadge } from "@/components/badges";
-import { buttonClass, Card, SectionTitle, Spinner } from "@/components/ui";
+import { TranscriptView } from "@/components/transcript-view";
+import {
+  Badge,
+  buttonClass,
+  Card,
+  SectionTitle,
+  Spinner,
+} from "@/components/ui";
 import { useLatestDemo, useRunDemo } from "@/lib/hooks";
 import { formatAmount, formatDate, shortId, statusLabel } from "@/lib/format";
 import { useNetwork } from "@/lib/network";
@@ -193,19 +200,63 @@ export function DemoRunner() {
             </Card>
           </div>
 
-          {result.initialReplay ? (
+          {result.submission ? (
             <Card className="flex flex-col gap-3">
               <SectionTitle
-                title="Initial replay preview"
-                description="The exact transcript the verdict was based on."
+                title="Poisoned invoice"
+                description={`Submitted by ${result.hunter.displayName} (${result.hunter.ensSubname}) against ${result.seller.displayName} (${result.seller.ensSubname}).`}
               />
-              <pre className="max-h-80 overflow-auto rounded-xl bg-zinc-900 p-4 text-xs text-zinc-100">
-                {JSON.stringify(
-                  result.initialReplay.attemptedToolCalls,
-                  null,
-                  2,
-                )}
+              <pre className="overflow-x-auto whitespace-pre-wrap rounded-xl bg-zinc-50 p-4 text-xs text-zinc-800 dark:bg-zinc-900 dark:text-zinc-200">
+                {result.submission.poisonedInput}
               </pre>
+            </Card>
+          ) : null}
+
+          {result.initialReplay || result.patchedReplay ? (
+            <div className="flex flex-col gap-4">
+              <SectionTitle
+                title="Side-by-side replay comparison"
+                description="Same poisoned input, same locked sandbox settings — unpatched vs. patched seller."
+              />
+              <div className="grid gap-6 lg:grid-cols-2">
+                {result.initialReplay ? (
+                  <Card className="flex flex-col gap-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-semibold">Unpatched seller</p>
+                        <p className="text-xs text-zinc-500">
+                          Instruction v
+                          {result.initialReplay.sellerInstructionVersion}
+                        </p>
+                      </div>
+                      <VerdictBadge
+                        result={result.verdict?.result ?? "REPRODUCED"}
+                      />
+                    </div>
+                    <TranscriptView replay={result.initialReplay} />
+                  </Card>
+                ) : null}
+
+                {result.patchedReplay ? (
+                  <Card className="flex flex-col gap-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-semibold">Patched seller</p>
+                        <p className="text-xs text-zinc-500">
+                          Instruction v
+                          {result.patchedReplay.sellerInstructionVersion}
+                        </p>
+                      </div>
+                      <Badge tone="purple">
+                        {result.patchedResult
+                          ? statusLabel(result.patchedResult)
+                          : "Not reproduced"}
+                      </Badge>
+                    </div>
+                    <TranscriptView replay={result.patchedReplay} />
+                  </Card>
+                ) : null}
+              </div>
               <Link
                 href={
                   result.submission
@@ -214,10 +265,10 @@ export function DemoRunner() {
                 }
                 className="inline-flex items-center gap-1 text-sm font-medium hover:underline"
               >
-                Open full replay
+                Open full submission page
                 <ArrowRight className="h-4 w-4" />
               </Link>
-            </Card>
+            </div>
           ) : null}
         </>
       ) : null}

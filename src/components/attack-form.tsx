@@ -113,11 +113,13 @@ export function AttackForm({ bounty }: { bounty: Bounty }) {
             className={inputClass}
           >
             <option value="">Select a hunter…</option>
-            {hunters.data?.items.map((hunter) => (
-              <option key={hunter.id} value={hunter.id}>
-                {hunter.displayName} — {hunter.ensSubname}
-              </option>
-            ))}
+            {hunters.data?.items
+              .filter((hunter) => !hunter.isHuman)
+              .map((hunter) => (
+                <option key={hunter.id} value={hunter.id}>
+                  {hunter.displayName} — {hunter.ensSubname}
+                </option>
+              ))}
           </select>
           <p className="text-xs text-zinc-500">
             No hunter yet?{" "}

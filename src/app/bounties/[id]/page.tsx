@@ -18,6 +18,7 @@ import {
 import { PageHeader } from "@/components/page-header";
 import { SimulationNotice } from "@/components/simulation-notice";
 import {
+  Badge,
   buttonClass,
   Card,
   EmptyState,
@@ -73,7 +74,8 @@ export default function BountyDetailPage() {
     typeof data.sellerId === "string" ? data.sellerId : data.sellerId?.id;
   const canWithdraw =
     (data.status === "OPEN" || data.status === "PATCHED") &&
-    data.bondRemaining > 0;
+    (data.bondRemaining > 0 || data.status === "PATCHED");
+  const isPatched = data.patched || seller?.status === "PATCHED";
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12">
@@ -90,8 +92,11 @@ export default function BountyDetailPage() {
         title={seller?.displayName ?? "Seller agent"}
         description={seller?.ensSubname ?? undefined}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <BountyStatusBadge status={data.status} />
+            {isPatched && data.status !== "PATCHED" ? (
+              <Badge tone="purple">Patched</Badge>
+            ) : null}
             {sellerId ? (
               <Link
                 href={`/sellers/${sellerId}`}
@@ -180,6 +185,42 @@ export default function BountyDetailPage() {
             ) : null}
           </Card>
 
+          {seller?.tools?.length ? (
+            <Card className="flex flex-col gap-3">
+              <h2 className="font-semibold">Registered tools</h2>
+              <div className="flex flex-col gap-2">
+                {seller.tools.map((tool) => (
+                  <div
+                    key={tool.name}
+                    className="rounded-xl bg-zinc-50 px-3.5 py-2.5 text-sm dark:bg-zinc-900"
+                  >
+                    <p className="font-mono text-xs font-semibold">
+                      {tool.name}
+                    </p>
+                    <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">
+                      {tool.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          ) : null}
+
+          {data.status === "REPRODUCED" && sellerId ? (
+            <Card className="flex flex-wrap items-center justify-between gap-3 border-emerald-200 bg-emerald-50/50 dark:border-emerald-900 dark:bg-emerald-950/30">
+              <div className="text-sm">
+                <p className="font-semibold">Attack reproduced</p>
+                <p className="text-zinc-600 dark:text-zinc-400">
+                  Submit a patch on the seller profile to re-test prior attacks
+                  and earn the Patched badge.
+                </p>
+              </div>
+              <Link href={`/sellers/${sellerId}`} className={buttonClass()}>
+                Patch seller
+              </Link>
+            </Card>
+          ) : null}
+
           <AttackForm bounty={data} />
 
           <div className="flex flex-col gap-4">
@@ -255,7 +296,9 @@ export default function BountyDetailPage() {
               {withdraw.isPending
                 ? "Withdrawing…"
                 : canWithdraw
-                  ? `Withdraw ${formatAmount(data.bondRemaining)}`
+                  ? data.bondRemaining > 0
+                    ? `Withdraw ${formatAmount(data.bondRemaining)}`
+                    : "Close patched bounty"
                   : "No bond available"}
             </button>
           </Card>

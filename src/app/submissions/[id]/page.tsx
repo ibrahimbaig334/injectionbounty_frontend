@@ -239,6 +239,17 @@ export default function SubmissionPage() {
                       </dd>
                     </div>
                   ) : null}
+                  {verdict.swap ? (
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-zinc-500">Swap (simulated)</dt>
+                      <dd className="text-right font-mono text-xs">
+                        {String(verdict.swap.inputAmount)}{" "}
+                        {String(verdict.swap.fromToken)} →{" "}
+                        {String(verdict.swap.outputAmount)}{" "}
+                        {String(verdict.swap.toToken)}
+                      </dd>
+                    </div>
+                  ) : null}
                 </dl>
                 {verdict.forbiddenCall ? (
                   <div>

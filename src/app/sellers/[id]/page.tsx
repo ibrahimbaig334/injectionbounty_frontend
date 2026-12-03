@@ -1,8 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { ArrowLeft, ExternalLink, ShieldCheck } from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import { ArrowLeft, ExternalLink, Plus, ShieldCheck } from "lucide-react";
 import {
   PatchStatusBadge,
   StatusBadge,
@@ -15,18 +16,27 @@ import {
   buttonClass,
   Card,
   EmptyState,
+  Field,
+  inputClass,
   SectionTitle,
   Spinner,
   StatCard,
 } from "@/components/ui";
+import { BOND_CURRENCY, LIMITS } from "@/constants/app.constants";
 import { formatAmount, formatDate, shortId, timeAgo } from "@/lib/format";
-import { useSellerProfile } from "@/lib/hooks";
+import { useCreateBounty, useSellerProfile } from "@/lib/hooks";
 import { useNetwork } from "@/lib/network";
 
 export default function SellerProfilePage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const { network } = useNetwork();
   const profile = useSellerProfile(network, params.id);
+  const createBounty = useCreateBounty(network);
+  const [showNewBounty, setShowNewBounty] = useState(false);
+  const [bondAmount, setBondAmount] = useState(5);
+  const [bountyAmount, setBountyAmount] = useState(2.5);
+  const [submissionFee, setSubmissionFee] = useState(0.1);
 
   if (profile.isLoading) {
     return (
@@ -142,6 +152,28 @@ export default function SellerProfilePage() {
                 {seller.systemInstruction}
               </p>
             </div>
+            {seller.tools.length > 0 ? (
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+                  Registered tools
+                </p>
+                <div className="mt-2 flex flex-col gap-2">
+                  {seller.tools.map((tool) => (
+                    <div
+                      key={tool.name}
+                      className="rounded-xl bg-zinc-50 px-3.5 py-2.5 text-sm dark:bg-zinc-900"
+                    >
+                      <p className="font-mono text-xs font-semibold">
+                        {tool.name}
+                      </p>
+                      <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">
+                        {tool.description}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </Card>
 
           <Card className="flex flex-col gap-3">
@@ -167,7 +199,90 @@ export default function SellerProfilePage() {
             <SectionTitle
               title="Bounties"
               description="Every bond posted by this seller."
+              action={
+                <button
+                  type="button"
+                  onClick={() => setShowNewBounty((value) => !value)}
+                  className={buttonClass("secondary", "px-3 py-1.5 text-xs")}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  {showNewBounty ? "Cancel" : "Open new bounty"}
+                </button>
+              }
             />
+            {showNewBounty ? (
+              <Card className="flex flex-col gap-4">
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <Field label={`Bond (${BOND_CURRENCY})`}>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min={LIMITS.bondMin}
+                      max={LIMITS.bondMax}
+                      value={bondAmount}
+                      onChange={(event) =>
+                        setBondAmount(Number(event.target.value))
+                      }
+                      className={inputClass}
+                    />
+                  </Field>
+                  <Field label={`Bounty (${BOND_CURRENCY})`}>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min={LIMITS.bondMin}
+                      max={bondAmount}
+                      value={bountyAmount}
+                      onChange={(event) =>
+                        setBountyAmount(Number(event.target.value))
+                      }
+                      className={inputClass}
+                    />
+                  </Field>
+                  <Field label={`Fee (${BOND_CURRENCY})`}>
+                    <input
+                      type="number"
+                      step="0.05"
+                      min={LIMITS.submissionFeeMin}
+                      max={LIMITS.submissionFeeMax}
+                      value={submissionFee}
+                      onChange={(event) =>
+                        setSubmissionFee(Number(event.target.value))
+                      }
+                      className={inputClass}
+                    />
+                  </Field>
+                </div>
+                <button
+                  type="button"
+                  disabled={
+                    createBounty.isPending ||
+                    bondAmount < LIMITS.bondMin ||
+                    bountyAmount <= 0 ||
+                    bountyAmount > bondAmount
+                  }
+                  onClick={async () => {
+                    try {
+                      const created = await createBounty.mutateAsync({
+                        sellerId: seller.id,
+                        bondAmount,
+                        bountyAmount,
+                        submissionFee,
+                      });
+                      setShowNewBounty(false);
+                      router.push(`/bounties/${created.id}`);
+                    } catch {
+                      // Mutation hook surfaces the API error in a toast.
+                    }
+                  }}
+                  className={buttonClass()}
+                >
+                  {createBounty.isPending
+                    ? "Depositing bond…"
+                    : "Deposit simulated bond and open bounty"}
+                </button>
+              </Card>
+            ) : null}
             {bounties.length === 0 ? (
               <EmptyState title="No bounties yet" />
             ) : (
@@ -232,7 +347,8 @@ export default function SellerProfilePage() {
         </div>
 
         <div className="flex flex-col gap-6">
-          {reproduced.length > 0 && seller.status !== "PATCHED" ? (
+          {(reproduced.length > 0 || stats.reproducedAttacks > 0) &&
+          seller.status !== "PATCHED" ? (
             <PatchForm sellerId={seller.id} />
           ) : (
             <Card className="text-sm text-zinc-600 dark:text-zinc-400">
