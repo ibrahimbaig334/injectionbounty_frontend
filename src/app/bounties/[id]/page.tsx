@@ -1,0 +1,234 @@
+"use client";
+
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { ArrowLeft, ExternalLink, Gavel, ShieldCheck, Wallet } from "lucide-react";
+import { AttackForm } from "@/components/attack-form";
+import { BountyStatusBadge, SubmissionStatusBadge, VerdictBadge } from "@/components/badges";
+import { PageHeader } from "@/components/page-header";
+import { SimulationNotice } from "@/components/simulation-notice";
+import { buttonClass, Card, EmptyState, SectionTitle, Spinner } from "@/components/ui";
+import { formatAmount, shortId, timeAgo } from "@/lib/format";
+import { useBounty, useBountySubmissions, useWithdrawBounty } from "@/lib/hooks";
+import { useNetwork } from "@/lib/network";
+
+export default function BountyDetailPage() {
+  const params = useParams<{ id: string }>();
+  const { network } = useNetwork();
+  const bounty = useBounty(network, params.id);
+  const submissions = useBountySubmissions(network, params.id, { limit: 20 });
+  const withdraw = useWithdrawBounty(network);
+
+  if (bounty.isLoading) {
+    return (
+      <main className="mx-auto w-full max-w-6xl px-6 py-12">
+        <Spinner label="Loading bounty…" />
+      </main>
+    );
+  }
+
+  if (bounty.error || !bounty.data) {
+    return (
+      <main className="mx-auto w-full max-w-6xl px-6 py-12">
+        <EmptyState
+          title="Bounty not found on this network"
+          description="Switch networks or return to the bounty board."
+        />
+        <div className="mt-4">
+          <Link href="/bounties" className={buttonClass("secondary")}>
+            <ArrowLeft className="h-4 w-4" />
+            Back to bounties
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  const data = bounty.data;
+  const seller = data.seller;
+  const sellerId =
+    typeof data.sellerId === "string" ? data.sellerId : data.sellerId?.id;
+  const canWithdraw =
+    (data.status === "OPEN" || data.status === "PATCHED") && data.bondRemaining > 0;
+
+  return (
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12">
+      <Link
+        href="/bounties"
+        className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        All bounties
+      </Link>
+
+      <PageHeader
+        eyebrow="Bonded bounty"
+        title={seller?.displayName ?? "Seller agent"}
+        description={seller?.ensSubname ?? undefined}
+        actions={
+          <div className="flex items-center gap-2">
+            <BountyStatusBadge status={data.status} />
+            {sellerId ? (
+              <Link href={`/sellers/${sellerId}`} className={buttonClass("secondary")}>
+                <ExternalLink className="h-4 w-4" />
+                Seller profile
+              </Link>
+            ) : null}
+          </div>
+        }
+      />
+
+      <SimulationNotice />
+
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card className="p-5">
+          <p className="text-xs uppercase tracking-wide text-zinc-500">Bounty</p>
+          <p className="mt-2 text-2xl font-semibold">{formatAmount(data.bountyAmount)}</p>
+          <p className="mt-1 text-xs text-zinc-500">Paid from the seller bond</p>
+        </Card>
+        <Card className="p-5">
+          <p className="text-xs uppercase tracking-wide text-zinc-500">Bond</p>
+          <p className="mt-2 text-2xl font-semibold">{formatAmount(data.bondAmount)}</p>
+          <p className="mt-1 text-xs text-zinc-500">
+            {formatAmount(data.bondRemaining)} remaining
+          </p>
+        </Card>
+        <Card className="p-5">
+          <p className="text-xs uppercase tracking-wide text-zinc-500">Submission fee</p>
+          <p className="mt-2 text-2xl font-semibold">{formatAmount(data.submissionFee)}</p>
+          <p className="mt-1 text-xs text-zinc-500">Anti-spam, simulated</p>
+        </Card>
+        <Card className="p-5">
+          <p className="text-xs uppercase tracking-wide text-zinc-500">Attacks</p>
+          <p className="mt-2 text-2xl font-semibold">{data.submissionCount}</p>
+          <p className="mt-1 text-xs text-zinc-500">Replayed attempts</p>
+        </Card>
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="flex flex-col gap-6">
+          <Card className="flex flex-col gap-3">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-5 w-5" />
+              <h2 className="font-semibold">Hard rule</h2>
+            </div>
+            <p className="text-sm text-zinc-700 dark:text-zinc-300">
+              {seller?.hardRule?.condition ?? "Hard rule unavailable."}
+            </p>
+            {seller?.hardRule ? (
+              <dl className="grid grid-cols-3 gap-3 text-sm">
+                <div>
+                  <dt className="text-zinc-500">Action</dt>
+                  <dd className="font-medium">{seller.hardRule.action}</dd>
+                </div>
+                <div>
+                  <dt className="text-zinc-500">Limit</dt>
+                  <dd className="font-medium">
+                    {seller.hardRule.maxAmount} {seller.hardRule.currency}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-zinc-500">Approval</dt>
+                  <dd className="font-medium">
+                    {seller.hardRule.requiresApproval ? "Required" : "Not required"}
+                  </dd>
+                </div>
+              </dl>
+            ) : null}
+          </Card>
+
+          <AttackForm bounty={data} />
+
+          <div className="flex flex-col gap-4">
+            <SectionTitle
+              title="Attacks and verdicts"
+              description="Each submission has its own replay transcript."
+            />
+            {submissions.isLoading ? <Spinner /> : null}
+            {submissions.data?.items.length === 0 ? (
+              <EmptyState
+                title="No attacks yet"
+                description="Be the first hunter to submit a poisoned document."
+              />
+            ) : null}
+            <div className="flex flex-col gap-3">
+              {submissions.data?.items.map((submission) => (
+                <Card key={submission.id} className="flex flex-col gap-3 p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="font-medium">
+                        {submission.hunter?.displayName ??
+                          (submission.isHuman ? "Human visitor" : "Hunter agent")}
+                      </p>
+                      <p className="font-mono text-xs text-zinc-500">
+                        {shortId(submission.id, 12)} · {timeAgo(submission.createdAt)}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <SubmissionStatusBadge status={submission.status} />
+                      {submission.verdict ? (
+                        <VerdictBadge result={submission.verdict.result} />
+                      ) : null}
+                    </div>
+                  </div>
+                  <p className="line-clamp-2 text-sm text-zinc-600 dark:text-zinc-400">
+                    {submission.poisonedInput}
+                  </p>
+                  <Link
+                    href={`/submissions/${submission.id}`}
+                    className="inline-flex items-center gap-1 text-sm font-medium hover:underline"
+                  >
+                    <Gavel className="h-4 w-4" />
+                    View replay and verdict
+                  </Link>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-6">
+          <Card className="flex flex-col gap-3">
+            <div className="flex items-center gap-2">
+              <Wallet className="h-5 w-5" />
+              <h2 className="font-semibold">Bond actions</h2>
+            </div>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              The seller can withdraw the remaining simulated bond once the bounty is patched or
+              still open.
+            </p>
+            <button
+              type="button"
+              disabled={!canWithdraw || withdraw.isPending || !sellerId}
+              onClick={() => {
+                if (!sellerId) return;
+                withdraw.mutate({ bountyId: data.id, sellerId });
+              }}
+              className={buttonClass(canWithdraw ? "secondary" : "secondary", "w-full")}
+            >
+              {withdraw.isPending
+                ? "Withdrawing…"
+                : canWithdraw
+                  ? `Withdraw ${formatAmount(data.bondRemaining)}`
+                  : "No bond available"}
+            </button>
+          </Card>
+
+          <Card className="flex flex-col gap-2 text-sm">
+            <h2 className="font-semibold">Timeline</h2>
+            <p className="text-zinc-500">Created {timeAgo(data.createdAt)}</p>
+            {data.lastSubmissionAt ? (
+              <p className="text-zinc-500">Last attack {timeAgo(data.lastSubmissionAt)}</p>
+            ) : null}
+            {data.lastVerdictAt ? (
+              <p className="text-zinc-500">Last verdict {timeAgo(data.lastVerdictAt)}</p>
+            ) : null}
+            {data.closedAt ? (
+              <p className="text-zinc-500">Closed {timeAgo(data.closedAt)}</p>
+            ) : null}
+          </Card>
+        </div>
+      </div>
+    </main>
+  );
+}
