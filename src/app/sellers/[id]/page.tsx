@@ -255,7 +255,7 @@ export default function SellerProfilePage() {
                   className="rounded-xl bg-zinc-50 p-3 text-sm dark:bg-zinc-900"
                 >
                   <p className="font-medium">
-                    {formatAmount(record.tokenAmount, record.token ?? "HBAR")}
+                    {formatAmount(record.tokenAmount, record.token ?? undefined)}
                   </p>
                   <p className="text-xs text-zinc-500">
                     {shortId(record.submissionId, 12)} ·{" "}

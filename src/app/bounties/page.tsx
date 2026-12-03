@@ -8,17 +8,9 @@ import { PageHeader } from "@/components/page-header";
 import { Pagination } from "@/components/pagination";
 import { SimulationNotice } from "@/components/simulation-notice";
 import { buttonClass, EmptyState, inputClass, Spinner } from "@/components/ui";
+import { BOUNTY_FILTERS } from "@/constants/app.constants";
 import { useBounties } from "@/lib/hooks";
 import { useNetwork } from "@/lib/network";
-
-const statuses = [
-  { value: "", label: "All statuses" },
-  { value: "OPEN", label: "Open" },
-  { value: "UNDER_ATTACK", label: "Under attack" },
-  { value: "REPRODUCED", label: "Reproduced" },
-  { value: "PATCHED", label: "Patched" },
-  { value: "CLOSED", label: "Closed" },
-];
 
 export default function BountiesPage() {
   const { network } = useNetwork();
@@ -67,7 +59,7 @@ export default function BountiesPage() {
           }}
           className={`${inputClass} max-w-[200px]`}
         >
-          {statuses.map((option) => (
+          {BOUNTY_FILTERS.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
             </option>

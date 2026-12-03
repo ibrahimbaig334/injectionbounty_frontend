@@ -223,7 +223,7 @@ export default function SubmissionPage() {
                     <dd className="font-medium">
                       {formatAmount(
                         verdict.payoutTokenAmount,
-                        verdict.payoutToken ?? "HBAR",
+                        verdict.payoutToken ?? undefined,
                       )}
                     </dd>
                   </div>

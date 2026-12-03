@@ -59,7 +59,3 @@ export function VerdictBadge({ result }: { result: VerdictResult }) {
     </Badge>
   );
 }
-
-export function SimulatedBadge() {
-  return <Badge tone="blue">Simulated</Badge>;
-}

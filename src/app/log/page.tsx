@@ -11,18 +11,7 @@ import { useLedger, usePublicLog } from "@/lib/hooks";
 import { formatAmount, formatDate, shortId } from "@/lib/format";
 import { useNetwork } from "@/lib/network";
 import { cn } from "@/lib/cn";
-
-const logTypes = [
-  { value: "", label: "All events" },
-  { value: "SELLER_REGISTERED", label: "Seller registered" },
-  { value: "BOUNTY_CREATED", label: "Bounty created" },
-  { value: "SUBMISSION_RECEIVED", label: "Submission" },
-  { value: "VERDICT_ISSUED", label: "Verdict" },
-  { value: "PAYOUT_SETTLED", label: "Payout" },
-  { value: "PATCH_PASSED", label: "Patch passed" },
-  { value: "PATCH_FAILED", label: "Patch failed" },
-  { value: "DEMO_COMPLETED", label: "Demo completed" },
-];
+import { PUBLIC_LOG_FILTERS, DEFAULT_LIST_PAGE_SIZE } from "@/constants/app.constants";
 
 function referenceLink(entry: { referenceType: string; referenceId: string }) {
   if (!entry.referenceId) return null;
@@ -43,10 +32,13 @@ export default function PublicLogPage() {
 
   const log = usePublicLog(network, {
     page,
-    limit: 20,
+    limit: DEFAULT_LIST_PAGE_SIZE,
     type: type || undefined,
   });
-  const ledger = useLedger(network, { page, limit: 20 });
+  const ledger = useLedger(network, {
+    page,
+    limit: DEFAULT_LIST_PAGE_SIZE,
+  });
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12">
@@ -103,7 +95,7 @@ export default function PublicLogPage() {
             }}
             className="rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
           >
-            {logTypes.map((option) => (
+            {PUBLIC_LOG_FILTERS.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>

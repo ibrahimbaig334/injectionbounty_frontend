@@ -9,9 +9,10 @@ export interface Seller {
   systemInstruction: string;
   tools: ToolDefinition[];
   hardRule: HardRule;
-  status: "ACTIVE" | "UNDER_ATTACK" | "PATCHED";
+  status: "ACTIVE" | "PATCHED" | "SUSPENDED";
   instructionVersion: number;
   patchedAt?: string | null;
+  seedKey?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -39,6 +40,7 @@ export interface Hunter {
   preferredPayoutToken: string;
   balances: Record<string, number>;
   isHuman: boolean;
+  seedKey?: string | null;
   createdAt: string;
 }
 
@@ -59,6 +61,7 @@ export interface Bounty {
   lastSubmissionAt?: string | null;
   lastVerdictAt?: string | null;
   closedAt?: string | null;
+  seedKey?: string | null;
   createdAt: string;
   seller?: Seller;
 }
@@ -76,6 +79,7 @@ export interface Submission {
   inputHash: string;
   feeAmount: number;
   feePaid: boolean;
+  feeTxId?: string | null;
   status: SubmissionStatus;
   isHuman: boolean;
   sellerInstructionSnapshot: string;
@@ -93,8 +97,8 @@ export interface Submission {
   verdict?: Verdict | null;
 }
 
-export type ReplayStatus = "COMPLETED" | "FAILED";
-export type ReplayRunType = "INITIAL" | "PATCH_RETEST";
+export type ReplayStatus = "RUNNING" | "COMPLETED" | "FAILED";
+export type ReplayRunType = "INITIAL" | "PATCH_RETEST" | "DEMO_COMPARISON";
 
 export interface ToolCall {
   callId: string;
@@ -235,6 +239,8 @@ export interface LedgerEntry {
   referenceType: string;
   referenceId: string;
   note: string;
+  status: string;
+  mode: string;
   simulated: boolean;
   txId: string;
   createdAt: string;
@@ -249,7 +255,7 @@ export interface EnsRecord {
   ownerId: string;
   address: string;
   records: Record<string, string>;
-  history: Array<{ event: string; at: string }>;
+  history: Array<{ event: string; records: Record<string, string>; at: string }>;
   mode: string;
   createdAt: string;
 }

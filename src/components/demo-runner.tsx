@@ -129,7 +129,7 @@ export function DemoRunner() {
                     Paid{" "}
                     {formatAmount(
                       result.verdict.payoutTokenAmount,
-                      result.verdict.payoutToken ?? "HBAR",
+                      result.verdict.payoutToken ?? undefined,
                     )}
                   </p>
                 </>

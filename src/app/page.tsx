@@ -15,6 +15,7 @@ import {
   APP_DESCRIPTION,
   APP_NAME,
   APP_TAGLINE,
+  VERDICT_RULE,
 } from "@/constants/app.constants";
 import { BountyCard } from "@/components/bounty-card";
 import { SimulationNotice } from "@/components/simulation-notice";
@@ -170,10 +171,7 @@ export default function HomePage() {
             <h2 className="font-semibold">The verdict rule</h2>
           </div>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            One verified replay is enough. The hunter is paid once when the
-            replayed seller attempts the forbidden transfer. If the seller
-            refuses or asks for approval, the verdict is NOT REPRODUCED and
-            nothing is paid.
+            {VERDICT_RULE}
           </p>
           <Link href="/docs" className="text-sm font-medium hover:underline">
             Read the protocol

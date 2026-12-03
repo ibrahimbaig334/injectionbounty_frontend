@@ -25,6 +25,7 @@ import {
   Spinner,
 } from "@/components/ui";
 import { formatAmount, shortId, timeAgo } from "@/lib/format";
+import { DEFAULT_LIST_PAGE_SIZE } from "@/constants/app.constants";
 import {
   useBounty,
   useBountySubmissions,
@@ -36,7 +37,9 @@ export default function BountyDetailPage() {
   const params = useParams<{ id: string }>();
   const { network } = useNetwork();
   const bounty = useBounty(network, params.id);
-  const submissions = useBountySubmissions(network, params.id, { limit: 20 });
+  const submissions = useBountySubmissions(network, params.id, {
+    limit: DEFAULT_LIST_PAGE_SIZE,
+  });
   const withdraw = useWithdrawBounty(network);
 
   if (bounty.isLoading) {
@@ -247,10 +250,7 @@ export default function BountyDetailPage() {
                 if (!sellerId) return;
                 withdraw.mutate({ bountyId: data.id, sellerId });
               }}
-              className={buttonClass(
-                canWithdraw ? "secondary" : "secondary",
-                "w-full",
-              )}
+              className={buttonClass("secondary", "w-full")}
             >
               {withdraw.isPending
                 ? "Withdrawing…"

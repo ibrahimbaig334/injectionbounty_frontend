@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { APP_NAME, APP_TAGLINE } from "@/constants/app.constants";
+import { API_DOCS_URL, APP_NAME, APP_TAGLINE, SIMULATION_DISCLAIMER } from "@/constants/app.constants";
 import { useNetwork } from "@/lib/network";
 
 export function SiteFooter() {
@@ -15,7 +15,7 @@ export function SiteFooter() {
             {APP_NAME} — {APP_TAGLINE}
           </p>
           <p className="mt-1 text-xs">
-            Viewing {network}. All bonds, fees and payouts are simulated.
+            Viewing {network}. {SIMULATION_DISCLAIMER}
           </p>
         </div>
         <div className="flex gap-4 text-xs">
@@ -26,7 +26,7 @@ export function SiteFooter() {
             API docs
           </Link>
           <a
-            href="http://localhost:4000/docs"
+            href={API_DOCS_URL}
             target="_blank"
             rel="noreferrer"
             className="hover:text-zinc-900 dark:hover:text-zinc-100"
