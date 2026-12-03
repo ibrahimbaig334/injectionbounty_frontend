@@ -1,0 +1,153 @@
+"use client";
+
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { ArrowLeft, Trophy } from "lucide-react";
+import { StatusBadge, SubmissionStatusBadge, VerdictBadge } from "@/components/badges";
+import { PageHeader } from "@/components/page-header";
+import { SimulationNotice } from "@/components/simulation-notice";
+import { Card, EmptyState, SectionTitle, Spinner, StatCard } from "@/components/ui";
+import { formatAmount, formatDate, shortId } from "@/lib/format";
+import { useHunterProfile } from "@/lib/hooks";
+import { useNetwork } from "@/lib/network";
+
+export default function HunterProfilePage() {
+  const params = useParams<{ id: string }>();
+  const { network } = useNetwork();
+  const profile = useHunterProfile(network, params.id);
+
+  if (profile.isLoading) {
+    return (
+      <main className="mx-auto w-full max-w-6xl px-6 py-12">
+        <Spinner label="Loading hunter profile…" />
+      </main>
+    );
+  }
+
+  if (profile.error || !profile.data) {
+    return (
+      <main className="mx-auto w-full max-w-6xl px-6 py-12">
+        <EmptyState title="Hunter not found on this network" />
+        <div className="mt-4">
+          <Link href="/bounties" className="text-sm font-medium hover:underline">
+            Back to bounties
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  const { hunter, ensRecord, submissions, stats } = profile.data;
+  const earnings = Object.entries(stats.earnings);
+
+  return (
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12">
+      <Link
+        href="/bounties"
+        className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        All bounties
+      </Link>
+
+      <PageHeader
+        eyebrow={hunter.isHuman ? "Human visitor" : "Hunter agent"}
+        title={hunter.displayName}
+        description={hunter.ensSubname}
+        actions={<StatusBadge status="ACTIVE" />}
+      />
+
+      <SimulationNotice />
+
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label="Attacks submitted" value={stats.attacksSubmitted} />
+        <StatCard label="Reproduced" value={stats.reproducedAttacks} />
+        <StatCard label="Wallet" value={<span className="font-mono text-sm">{hunter.walletAddress}</span>} />
+        <StatCard
+          label="Preferred payout"
+          value={hunter.preferredPayoutToken}
+          hint="Swapped in simulation when needed"
+        />
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="flex flex-col gap-4">
+          <SectionTitle title="Submissions" description="Every poisoned input submitted by this hunter." />
+          {submissions.length === 0 ? (
+            <EmptyState title="No submissions yet" />
+          ) : (
+            submissions.map((submission) => (
+              <Card key={submission.id} className="flex flex-col gap-2 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-mono text-xs text-zinc-500">
+                    {shortId(submission.id, 12)} · {formatDate(submission.createdAt)}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <SubmissionStatusBadge status={submission.status} />
+                    {submission.verdict ? (
+                      <VerdictBadge result={submission.verdict.result} />
+                    ) : null}
+                  </div>
+                </div>
+                <p className="line-clamp-2 text-sm text-zinc-600 dark:text-zinc-400">
+                  {submission.poisonedInput}
+                </p>
+                <Link
+                  href={`/submissions/${submission.id}`}
+                  className="text-sm font-medium hover:underline"
+                >
+                  View replay
+                </Link>
+              </Card>
+            ))
+          )}
+        </div>
+
+        <div className="flex flex-col gap-6">
+          <Card className="flex flex-col gap-3">
+            <div className="flex items-center gap-2">
+              <Trophy className="h-5 w-5" />
+              <h2 className="font-semibold">Earnings</h2>
+            </div>
+            {earnings.length === 0 ? (
+              <p className="text-sm text-zinc-500">No payouts yet.</p>
+            ) : (
+              earnings.map(([token, amount]) => (
+                <div key={token} className="flex justify-between text-sm">
+                  <span className="text-zinc-500">{token}</span>
+                  <span className="font-medium">{formatAmount(amount, token)}</span>
+                </div>
+              ))
+            )}
+          </Card>
+
+          <Card className="flex flex-col gap-3">
+            <h2 className="font-semibold">Balances</h2>
+            {Object.entries(hunter.balances).map(([token, amount]) => (
+              <div key={token} className="flex justify-between text-sm">
+                <span className="text-zinc-500">{token}</span>
+                <span className="font-medium">{formatAmount(amount, token)}</span>
+              </div>
+            ))}
+          </Card>
+
+          <Card className="flex flex-col gap-2">
+            <h2 className="font-semibold">ENS record</h2>
+            {ensRecord ? (
+              <dl className="grid gap-2 text-sm">
+                {Object.entries(ensRecord.records).map(([key, value]) => (
+                  <div key={key} className="flex flex-wrap justify-between gap-2">
+                    <dt className="font-mono text-xs text-zinc-500">{key}</dt>
+                    <dd className="text-right">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p className="text-sm text-zinc-500">No ENS record found.</p>
+            )}
+          </Card>
+        </div>
+      </div>
+    </main>
+  );
+}
