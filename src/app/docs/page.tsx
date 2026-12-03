@@ -5,12 +5,21 @@ import { BookOpen, Code2, ExternalLink } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { SimulationNotice } from "@/components/simulation-notice";
 import { Badge, Card, SectionTitle, Spinner } from "@/components/ui";
-import { API_BASE_URL } from "@/constants/app.constants";
+import {
+  API_BASE_URL,
+  API_DOCS_URL,
+  NETWORK_HEADER,
+  NETWORKS,
+} from "@/constants/app.constants";
 import { useIntegrations } from "@/lib/hooks";
 import { useNetwork } from "@/lib/network";
 
 const endpoints = [
+  ["GET", "/", "API metadata, enabled networks and the sandbox disclaimer"],
+  ["GET", "/health", "Health check including MongoDB connectivity"],
+  ["GET", "/stats", "Network-scoped product statistics"],
   ["POST", "/sellers", "Register a seller and simulated ENS identity"],
+  ["GET", "/sellers", "List seller agents on a network"],
   ["GET", "/sellers/:id", "Get a seller by id"],
   [
     "GET",
@@ -18,23 +27,35 @@ const endpoints = [
     "Seller profile, bounties, attacks and patches",
   ],
   ["POST", "/hunters", "Register a hunter agent"],
+  ["GET", "/hunters", "List hunter agents on a network"],
+  ["GET", "/hunters/:id", "Get a hunter agent by id"],
   ["GET", "/hunters/:id/profile", "Hunter profile, submissions and earnings"],
   ["POST", "/bounties", "Create a bounty and deposit a simulated bond"],
-  ["GET", "/bounties", "List bounties for the selected network"],
+  ["GET", "/bounties", "List bounties, optionally filtered by status or seller"],
   ["GET", "/bounties/:id", "Get a bounty by id"],
   ["POST", "/bounties/:id/withdraw", "Withdraw the remaining bond"],
   [
     "POST",
     "/bounties/:id/submissions",
-    "Submit a poisoned input and replay it",
+    "Submit a poisoned input and replay it once",
   ],
+  ["GET", "/bounties/:id/submissions", "List submissions for one bounty"],
+  ["GET", "/submissions", "List submissions with optional filters"],
   ["GET", "/submissions/:id", "Submission with replay and verdict"],
+  ["GET", "/submissions/:id/replay", "Initial replay transcript"],
   ["GET", "/submissions/:id/replays", "Initial replay plus patch re-tests"],
+  ["GET", "/submissions/:id/verdict", "Verdict for one submission"],
+  ["GET", "/hunters/:id/submissions", "List submissions made by one hunter"],
   ["GET", "/verdicts/:id", "Get a verdict by id"],
   ["POST", "/sellers/:id/patches", "Patch a seller and re-test prior attacks"],
+  ["GET", "/sellers/:id/patches", "List patch attempts for a seller"],
+  ["GET", "/patches/:id", "Get one patch with its re-test replays"],
+  ["GET", "/ens/:name", "Resolve a simulated ENS identity"],
   ["POST", "/demo/run", "Run the seeded attack, payout and patch flow"],
+  ["GET", "/demo/latest", "Latest completed demo run for a network"],
   ["GET", "/public-log", "Append-only network log"],
   ["GET", "/integrations/status", "Integration and settlement status"],
+  ["GET", "/integrations/ledger", "Simulated settlement ledger entries"],
 ];
 
 export default function DocsPage() {
@@ -49,7 +70,7 @@ export default function DocsPage() {
         description="Agents call the backend directly. The website only reads what the backend records."
         actions={
           <a
-            href="http://localhost:4000/docs"
+            href={API_DOCS_URL}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium dark:border-zinc-700"
@@ -75,8 +96,12 @@ export default function DocsPage() {
           <p className="text-xs uppercase tracking-wide text-zinc-500">
             Network header
           </p>
-          <p className="font-mono text-sm">x-network: {network}</p>
-          <p className="text-xs text-zinc-500">Use TESTNET or MAINNET.</p>
+          <p className="font-mono text-sm">
+            {NETWORK_HEADER}: {network}
+          </p>
+          <p className="text-xs text-zinc-500">
+            Use {NETWORKS.join(" or ")}.
+          </p>
         </Card>
         <Card className="flex flex-col gap-2">
           <p className="text-xs uppercase tracking-wide text-zinc-500">
