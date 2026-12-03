@@ -6,6 +6,11 @@ import { UserPlus } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { SimulationNotice } from "@/components/simulation-notice";
 import { buttonClass, Card, Field, inputClass } from "@/components/ui";
+import {
+  CURRENCIES,
+  DEFAULT_PAYOUT_TOKEN,
+  LIMITS,
+} from "@/constants/app.constants";
 import { useCreateHunter } from "@/lib/hooks";
 import { useNetwork } from "@/lib/network";
 
@@ -15,7 +20,9 @@ export default function NewHunterPage() {
   const hunter = useCreateHunter(network);
   const [displayName, setDisplayName] = useState("Hunter Agent");
   const [walletAddress, setWalletAddress] = useState("");
-  const [preferredPayoutToken, setPreferredPayoutToken] = useState("HBAR");
+  const [preferredPayoutToken, setPreferredPayoutToken] = useState<string>(
+    DEFAULT_PAYOUT_TOKEN,
+  );
 
   const submit = async () => {
     try {
@@ -45,6 +52,7 @@ export default function NewHunterPage() {
           <input
             value={displayName}
             onChange={(event) => setDisplayName(event.target.value)}
+            maxLength={LIMITS.displayNameMax}
             className={inputClass}
           />
         </Field>
@@ -55,6 +63,7 @@ export default function NewHunterPage() {
           <input
             value={walletAddress}
             onChange={(event) => setWalletAddress(event.target.value)}
+            maxLength={LIMITS.walletMax}
             className={inputClass}
           />
         </Field>
@@ -64,15 +73,20 @@ export default function NewHunterPage() {
             onChange={(event) => setPreferredPayoutToken(event.target.value)}
             className={inputClass}
           >
-            <option value="HBAR">HBAR</option>
-            <option value="USDC">USDC</option>
-            <option value="WHBAR">WHBAR</option>
+            {CURRENCIES.map((currency) => (
+              <option key={currency} value={currency}>
+                {currency}
+              </option>
+            ))}
           </select>
         </Field>
         <button
           type="button"
           onClick={submit}
-          disabled={hunter.isPending || displayName.trim().length < 2}
+          disabled={
+            hunter.isPending ||
+            displayName.trim().length < LIMITS.displayNameMin
+          }
           className={buttonClass()}
         >
           <UserPlus className="h-4 w-4" />

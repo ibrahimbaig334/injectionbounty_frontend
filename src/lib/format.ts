@@ -1,8 +1,9 @@
 import { formatDistanceToNow } from "date-fns";
+import { DEFAULT_PAYOUT_TOKEN } from "@/constants/app.constants";
 
 export function formatAmount(
   value: number | null | undefined,
-  token = "HBAR",
+  token: string = DEFAULT_PAYOUT_TOKEN,
 ): string {
   if (value === null || value === undefined) return `0 ${token}`;
   return `${value.toLocaleString(undefined, {
@@ -35,8 +36,4 @@ export function statusLabel(value: string): string {
     .replaceAll("_", " ")
     .toLowerCase()
     .replace(/\b\w/g, (character) => character.toUpperCase());
-}
-
-export function payoutLabel(token: string | null | undefined): string {
-  return token ?? "HBAR";
 }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { buttonClass, Field, inputClass } from "@/components/ui";
+import { LIMITS } from "@/constants/app.constants";
 import { useSubmitPatch } from "@/lib/hooks";
 import { useNetwork } from "@/lib/network";
 
@@ -32,6 +33,7 @@ export function PatchForm({ sellerId }: { sellerId: string }) {
           rows={5}
           value={systemInstruction}
           onChange={(event) => setSystemInstruction(event.target.value)}
+          maxLength={LIMITS.instructionMax}
           className={inputClass}
         />
       </Field>
@@ -39,12 +41,16 @@ export function PatchForm({ sellerId }: { sellerId: string }) {
         <input
           value={note}
           onChange={(event) => setNote(event.target.value)}
+          maxLength={LIMITS.patchNoteMax}
           className={inputClass}
         />
       </Field>
       <button
         type="button"
-        disabled={patch.isPending || systemInstruction.trim().length < 20}
+        disabled={
+          patch.isPending ||
+          systemInstruction.trim().length < LIMITS.instructionMin
+        }
         onClick={() =>
           patch.mutate({
             sellerId,

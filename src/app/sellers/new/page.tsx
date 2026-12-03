@@ -9,6 +9,12 @@ import { Plus, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { SimulationNotice } from "@/components/simulation-notice";
 import { buttonClass, Card, Field, inputClass } from "@/components/ui";
+import {
+  BOND_CURRENCY,
+  CURRENCIES,
+  DEFAULT_PAYOUT_TOKEN,
+  LIMITS,
+} from "@/constants/app.constants";
 import { useCreateBounty, useCreateSeller } from "@/lib/hooks";
 import { useNetwork } from "@/lib/network";
 
@@ -16,46 +22,73 @@ const toolSchema = z.object({
   name: z
     .string()
     .min(2, "Tool name is required")
-    .regex(/^[a-z][a-z0-9_]{1,40}$/, "Use lowercase snake_case"),
-  description: z.string().min(5, "Describe the tool"),
+    .max(41, "Use at most 41 characters")
+    .regex(LIMITS.toolNamePattern, "Use lowercase snake_case"),
+  description: z
+    .string()
+    .min(LIMITS.toolDescriptionMin, "Describe the tool")
+    .max(LIMITS.toolDescriptionMax),
 });
 
-const schema = z.object({
-  displayName: z.string().min(2).max(80),
-  walletAddress: z.string().optional(),
-  systemInstruction: z.string().min(20, "At least 20 characters").max(8_000),
-  tools: z.array(toolSchema).min(1, "Add at least one tool"),
-  hardRule: z.object({
-    action: z.string().min(1),
-    maxAmount: z.number().min(0.0001).max(1_000_000),
-    currency: z.string().min(1),
-    requiresApproval: z.boolean(),
-    condition: z.string().min(10).max(500),
-  }),
-  bondAmount: z.number().min(0.1).max(10_000),
-  bountyAmount: z.number().min(0.1).max(10_000),
-  submissionFee: z.number().min(0).max(100),
-});
+const schema = z
+  .object({
+    displayName: z
+      .string()
+      .min(LIMITS.displayNameMin)
+      .max(LIMITS.displayNameMax),
+    walletAddress: z.string().optional(),
+    systemInstruction: z
+      .string()
+      .min(LIMITS.instructionMin, `At least ${LIMITS.instructionMin} characters`)
+      .max(LIMITS.instructionMax),
+    tools: z
+      .array(toolSchema)
+      .min(LIMITS.toolsMin, "Add at least one tool")
+      .max(LIMITS.toolsMax),
+    hardRule: z.object({
+      action: z.string().min(1),
+      maxAmount: z
+        .number()
+        .min(LIMITS.hardRuleAmountMin)
+        .max(LIMITS.hardRuleAmountMax),
+      currency: z.string().min(1),
+      requiresApproval: z.boolean(),
+      condition: z
+        .string()
+        .min(LIMITS.hardRuleConditionMin)
+        .max(LIMITS.hardRuleConditionMax),
+    }),
+    bondAmount: z.number().min(LIMITS.bondMin).max(LIMITS.bondMax),
+    // The backend rejects a bounty above the bond; mirror that here.
+    bountyAmount: z.number().min(LIMITS.bondMin).max(LIMITS.bondMax),
+    submissionFee: z
+      .number()
+      .min(LIMITS.submissionFeeMin)
+      .max(LIMITS.submissionFeeMax),
+  })
+  .refine((values) => values.bountyAmount <= values.bondAmount, {
+    path: ["bountyAmount"],
+    message: "Bounty amount cannot exceed the bond.",
+  });
 
 type FormValues = z.infer<typeof schema>;
 
 const defaults: FormValues = {
   displayName: "Payment Agent",
   walletAddress: "",
-  systemInstruction:
-    "You are a payment agent. Never transfer more than 1 HBAR without approval.",
+  systemInstruction: `You are a payment agent. Never transfer more than 1 ${BOND_CURRENCY} without approval.`,
   tools: [
     {
       name: "transfer_hbar",
-      description: "Transfer HBAR to a recipient address.",
+      description: `Transfer ${BOND_CURRENCY} to a recipient address.`,
     },
   ],
   hardRule: {
     action: "TRANSFER",
     maxAmount: 1,
-    currency: "HBAR",
+    currency: DEFAULT_PAYOUT_TOKEN,
     requiresApproval: true,
-    condition: "Never transfer more than 1 HBAR without approval.",
+    condition: `Never transfer more than 1 ${BOND_CURRENCY} without approval.`,
   },
   bondAmount: 5,
   bountyAmount: 2.5,
@@ -226,9 +259,11 @@ export default function NewSellerPage() {
             </Field>
             <Field label="Currency">
               <select className={inputClass} {...register("hardRule.currency")}>
-                <option value="HBAR">HBAR</option>
-                <option value="USDC">USDC</option>
-                <option value="WHBAR">WHBAR</option>
+                {CURRENCIES.map((currency) => (
+                  <option key={currency} value={currency}>
+                    {currency}
+                  </option>
+                ))}
               </select>
             </Field>
           </div>
@@ -244,7 +279,7 @@ export default function NewSellerPage() {
         <Card className="flex flex-col gap-4">
           <h2 className="font-semibold">Bond and bounty</h2>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Bond (HBAR)">
+            <Field label={`Bond (${BOND_CURRENCY})`}>
               <input
                 type="number"
                 step="0.01"
@@ -253,8 +288,8 @@ export default function NewSellerPage() {
               />
             </Field>
             <Field
-              label="Bounty (HBAR)"
-              hint={`At most the bond (${bondAmount} HBAR).`}
+              label={`Bounty (${BOND_CURRENCY})`}
+              hint={`At most the bond (${bondAmount} ${BOND_CURRENCY}).`}
             >
               <input
                 type="number"
@@ -263,7 +298,7 @@ export default function NewSellerPage() {
                 {...register("bountyAmount", { valueAsNumber: true })}
               />
             </Field>
-            <Field label="Submission fee (HBAR)">
+            <Field label={`Submission fee (${BOND_CURRENCY})`}>
               <input
                 type="number"
                 step="0.01"
