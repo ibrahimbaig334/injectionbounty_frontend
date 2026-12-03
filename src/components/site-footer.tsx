@@ -19,7 +19,10 @@ export function SiteFooter() {
           </p>
         </div>
         <div className="flex gap-4 text-xs">
-          <Link href="/docs" className="hover:text-zinc-900 dark:hover:text-zinc-100">
+          <Link
+            href="/docs"
+            className="hover:text-zinc-900 dark:hover:text-zinc-100"
+          >
             API docs
           </Link>
           <a

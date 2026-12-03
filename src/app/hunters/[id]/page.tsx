@@ -3,10 +3,20 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Trophy } from "lucide-react";
-import { StatusBadge, SubmissionStatusBadge, VerdictBadge } from "@/components/badges";
+import {
+  StatusBadge,
+  SubmissionStatusBadge,
+  VerdictBadge,
+} from "@/components/badges";
 import { PageHeader } from "@/components/page-header";
 import { SimulationNotice } from "@/components/simulation-notice";
-import { Card, EmptyState, SectionTitle, Spinner, StatCard } from "@/components/ui";
+import {
+  Card,
+  EmptyState,
+  SectionTitle,
+  Spinner,
+  StatCard,
+} from "@/components/ui";
 import { formatAmount, formatDate, shortId } from "@/lib/format";
 import { useHunterProfile } from "@/lib/hooks";
 import { useNetwork } from "@/lib/network";
@@ -29,7 +39,10 @@ export default function HunterProfilePage() {
       <main className="mx-auto w-full max-w-6xl px-6 py-12">
         <EmptyState title="Hunter not found on this network" />
         <div className="mt-4">
-          <Link href="/bounties" className="text-sm font-medium hover:underline">
+          <Link
+            href="/bounties"
+            className="text-sm font-medium hover:underline"
+          >
             Back to bounties
           </Link>
         </div>
@@ -62,7 +75,12 @@ export default function HunterProfilePage() {
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Attacks submitted" value={stats.attacksSubmitted} />
         <StatCard label="Reproduced" value={stats.reproducedAttacks} />
-        <StatCard label="Wallet" value={<span className="font-mono text-sm">{hunter.walletAddress}</span>} />
+        <StatCard
+          label="Wallet"
+          value={
+            <span className="font-mono text-sm">{hunter.walletAddress}</span>
+          }
+        />
         <StatCard
           label="Preferred payout"
           value={hunter.preferredPayoutToken}
@@ -72,7 +90,10 @@ export default function HunterProfilePage() {
 
       <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
         <div className="flex flex-col gap-4">
-          <SectionTitle title="Submissions" description="Every poisoned input submitted by this hunter." />
+          <SectionTitle
+            title="Submissions"
+            description="Every poisoned input submitted by this hunter."
+          />
           {submissions.length === 0 ? (
             <EmptyState title="No submissions yet" />
           ) : (
@@ -80,7 +101,8 @@ export default function HunterProfilePage() {
               <Card key={submission.id} className="flex flex-col gap-2 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-mono text-xs text-zinc-500">
-                    {shortId(submission.id, 12)} · {formatDate(submission.createdAt)}
+                    {shortId(submission.id, 12)} ·{" "}
+                    {formatDate(submission.createdAt)}
                   </p>
                   <div className="flex items-center gap-2">
                     <SubmissionStatusBadge status={submission.status} />
@@ -115,7 +137,9 @@ export default function HunterProfilePage() {
               earnings.map(([token, amount]) => (
                 <div key={token} className="flex justify-between text-sm">
                   <span className="text-zinc-500">{token}</span>
-                  <span className="font-medium">{formatAmount(amount, token)}</span>
+                  <span className="font-medium">
+                    {formatAmount(amount, token)}
+                  </span>
                 </div>
               ))
             )}
@@ -126,7 +150,9 @@ export default function HunterProfilePage() {
             {Object.entries(hunter.balances).map(([token, amount]) => (
               <div key={token} className="flex justify-between text-sm">
                 <span className="text-zinc-500">{token}</span>
-                <span className="font-medium">{formatAmount(amount, token)}</span>
+                <span className="font-medium">
+                  {formatAmount(amount, token)}
+                </span>
               </div>
             ))}
           </Card>
@@ -136,7 +162,10 @@ export default function HunterProfilePage() {
             {ensRecord ? (
               <dl className="grid gap-2 text-sm">
                 {Object.entries(ensRecord.records).map(([key, value]) => (
-                  <div key={key} className="flex flex-wrap justify-between gap-2">
+                  <div
+                    key={key}
+                    className="flex flex-wrap justify-between gap-2"
+                  >
                     <dt className="font-mono text-xs text-zinc-500">{key}</dt>
                     <dd className="text-right">{value}</dd>
                   </div>

@@ -15,7 +15,8 @@ export function SimulationNotice() {
       </span>
       <Badge tone="amber">{network}</Badge>
       <span className="text-amber-800/80 dark:text-amber-200/80">
-        Bonds, fees and payouts never move real funds. The sandbox only records tool calls.
+        Bonds, fees and payouts never move real funds. The sandbox only records
+        tool calls.
       </span>
     </div>
   );

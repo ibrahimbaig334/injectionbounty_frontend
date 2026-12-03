@@ -1,6 +1,11 @@
 import { Badge, type BadgeTone } from "@/components/ui";
 import { statusLabel } from "@/lib/format";
-import type { BountyStatus, PatchStatus, SubmissionStatus, VerdictResult } from "@/lib/types";
+import type {
+  BountyStatus,
+  PatchStatus,
+  SubmissionStatus,
+  VerdictResult,
+} from "@/lib/types";
 
 function toneForStatus(status: string): BadgeTone {
   switch (status) {
@@ -35,7 +40,11 @@ export function BountyStatusBadge({ status }: { status: BountyStatus }) {
   return <StatusBadge status={status} />;
 }
 
-export function SubmissionStatusBadge({ status }: { status: SubmissionStatus }) {
+export function SubmissionStatusBadge({
+  status,
+}: {
+  status: SubmissionStatus;
+}) {
   return <StatusBadge status={status} />;
 }
 

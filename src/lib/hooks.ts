@@ -1,6 +1,11 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryKey,
+} from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { Network } from "@/constants/app.constants";
 import { apiFetch, errorMessage } from "@/lib/api";
@@ -67,7 +72,8 @@ export function useSeller(network: Network, id: string) {
 export function useSellerProfile(network: Network, id: string) {
   return useQuery({
     queryKey: ["seller-profile", network, id],
-    queryFn: () => apiFetch<SellerProfile>(`/sellers/${id}/profile`, { network }),
+    queryFn: () =>
+      apiFetch<SellerProfile>(`/sellers/${id}/profile`, { network }),
     enabled: Boolean(id),
   });
 }
@@ -136,7 +142,8 @@ export function useSubmission(network: Network, id: string) {
 export function useSubmissionReplays(network: Network, id: string) {
   return useQuery({
     queryKey: ["submission-replays", network, id],
-    queryFn: () => apiFetch<ReplayRun[]>(`/submissions/${id}/replays`, { network }),
+    queryFn: () =>
+      apiFetch<ReplayRun[]>(`/submissions/${id}/replays`, { network }),
     enabled: Boolean(id),
   });
 }
@@ -156,7 +163,10 @@ export function usePublicLog(
   return useQuery({
     queryKey: ["public-log", network, params],
     queryFn: () =>
-      apiFetch<Paginated<PublicLogEntry>>("/public-log", { network, query: params }),
+      apiFetch<Paginated<PublicLogEntry>>("/public-log", {
+        network,
+        query: params,
+      }),
   });
 }
 
@@ -177,14 +187,16 @@ export function useLedger(
 export function useIntegrations(network: Network) {
   return useQuery({
     queryKey: ["integrations", network],
-    queryFn: () => apiFetch<IntegrationStatus>("/integrations/status", { network }),
+    queryFn: () =>
+      apiFetch<IntegrationStatus>("/integrations/status", { network }),
   });
 }
 
 export function useEnsRecord(network: Network, name: string) {
   return useQuery({
     queryKey: ["ens", network, name],
-    queryFn: () => apiFetch<EnsRecord>(`/ens/${encodeURIComponent(name)}`, { network }),
+    queryFn: () =>
+      apiFetch<EnsRecord>(`/ens/${encodeURIComponent(name)}`, { network }),
     enabled: Boolean(name),
   });
 }
@@ -215,7 +227,11 @@ export interface CreateSellerInput {
   displayName: string;
   systemInstruction: string;
   walletAddress?: string;
-  tools: Array<{ name: string; description: string; inputSchema?: Record<string, unknown> }>;
+  tools: Array<{
+    name: string;
+    description: string;
+    inputSchema?: Record<string, unknown>;
+  }>;
   hardRule: {
     action: string;
     maxAmount: number;
@@ -227,34 +243,51 @@ export interface CreateSellerInput {
 
 export function useCreateSeller(network: Network) {
   return useInvalidatingMutation<CreateSellerInput, Seller>(
-    (input) => apiFetch<Seller>("/sellers", { network, method: "POST", body: input }),
+    (input) =>
+      apiFetch<Seller>("/sellers", { network, method: "POST", body: input }),
     "Seller registered.",
   );
 }
 
 export function useCreateHunter(network: Network) {
   return useInvalidatingMutation<
-    { displayName: string; walletAddress?: string; preferredPayoutToken?: string },
+    {
+      displayName: string;
+      walletAddress?: string;
+      preferredPayoutToken?: string;
+    },
     Hunter
   >(
-    (input) => apiFetch<Hunter>("/hunters", { network, method: "POST", body: input }),
+    (input) =>
+      apiFetch<Hunter>("/hunters", { network, method: "POST", body: input }),
     "Hunter registered.",
   );
 }
 
 export function useCreateBounty(network: Network) {
   return useInvalidatingMutation<
-    { sellerId: string; bondAmount: number; bountyAmount?: number; submissionFee?: number },
+    {
+      sellerId: string;
+      bondAmount: number;
+      bountyAmount?: number;
+      submissionFee?: number;
+    },
     Bounty
   >(
-    (input) => apiFetch<Bounty>("/bounties", { network, method: "POST", body: input }),
+    (input) =>
+      apiFetch<Bounty>("/bounties", { network, method: "POST", body: input }),
     "Bounty opened and bond deposited.",
   );
 }
 
 export function useSubmitAttack(network: Network) {
   return useInvalidatingMutation<
-    { bountyId: string; hunterId?: string; poisonedInput: string; isHuman?: boolean },
+    {
+      bountyId: string;
+      hunterId?: string;
+      poisonedInput: string;
+      isHuman?: boolean;
+    },
     Submission
   >(
     ({ bountyId, ...body }) =>
@@ -307,7 +340,9 @@ export function useRunDemo(network: Network) {
         query: input.fresh ? { fresh: "true" } : {},
       }),
     onSuccess: () => {
-      toast.success("Demo complete: attack reproduced, bounty paid, patch verified.");
+      toast.success(
+        "Demo complete: attack reproduced, bounty paid, patch verified.",
+      );
     },
     onError: (error) => toast.error(errorMessage(error)),
   });

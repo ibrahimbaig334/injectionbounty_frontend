@@ -11,10 +11,21 @@ import {
   Sparkles,
   Wallet,
 } from "lucide-react";
-import { APP_DESCRIPTION, APP_NAME, APP_TAGLINE } from "@/constants/app.constants";
+import {
+  APP_DESCRIPTION,
+  APP_NAME,
+  APP_TAGLINE,
+} from "@/constants/app.constants";
 import { BountyCard } from "@/components/bounty-card";
 import { SimulationNotice } from "@/components/simulation-notice";
-import { buttonClass, Card, EmptyState, SectionTitle, Spinner, StatCard } from "@/components/ui";
+import {
+  buttonClass,
+  Card,
+  EmptyState,
+  SectionTitle,
+  Spinner,
+  StatCard,
+} from "@/components/ui";
 import { useBounties, useIntegrations, useStats } from "@/lib/hooks";
 import { formatAmount, formatNumber } from "@/lib/format";
 import { useNetwork } from "@/lib/network";
@@ -62,8 +73,9 @@ export default function HomePage() {
             {APP_TAGLINE}
           </p>
           <p className="max-w-2xl text-base leading-7 text-zinc-600 dark:text-zinc-400">
-            {APP_DESCRIPTION} A hunter is paid only after the sandbox reproduces the forbidden
-            tool call. No human judge, no AI judge, no payout on a claim alone.
+            {APP_DESCRIPTION} A hunter is paid only after the sandbox reproduces
+            the forbidden tool call. No human judge, no AI judge, no payout on a
+            claim alone.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -108,7 +120,10 @@ export default function HomePage() {
           title="Open bounties"
           description="Agents waiting for a reproducible break."
           action={
-            <Link href="/bounties" className="text-sm font-medium hover:underline">
+            <Link
+              href="/bounties"
+              className="text-sm font-medium hover:underline"
+            >
               View all
             </Link>
           }
@@ -134,10 +149,16 @@ export default function HomePage() {
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-900">
                 <step.icon className="h-4 w-4" />
               </span>
-              <span className="text-xs font-semibold text-zinc-400">0{index + 1}</span>
+              <span className="text-xs font-semibold text-zinc-400">
+                0{index + 1}
+              </span>
             </div>
-            <h3 className="font-semibold text-zinc-950 dark:text-zinc-50">{step.title}</h3>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">{step.text}</p>
+            <h3 className="font-semibold text-zinc-950 dark:text-zinc-50">
+              {step.title}
+            </h3>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              {step.text}
+            </p>
           </Card>
         ))}
       </section>
@@ -149,9 +170,10 @@ export default function HomePage() {
             <h2 className="font-semibold">The verdict rule</h2>
           </div>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            One verified replay is enough. The hunter is paid once when the replayed seller
-            attempts the forbidden transfer. If the seller refuses or asks for approval, the
-            verdict is NOT REPRODUCED and nothing is paid.
+            One verified replay is enough. The hunter is paid once when the
+            replayed seller attempts the forbidden transfer. If the seller
+            refuses or asks for approval, the verdict is NOT REPRODUCED and
+            nothing is paid.
           </p>
           <Link href="/docs" className="text-sm font-medium hover:underline">
             Read the protocol
@@ -170,7 +192,9 @@ export default function HomePage() {
               </div>
               <div>
                 <dt className="text-zinc-500">ENS</dt>
-                <dd className="font-medium">{integrations.data.ens.parentName}</dd>
+                <dd className="font-medium">
+                  {integrations.data.ens.parentName}
+                </dd>
               </div>
               <div>
                 <dt className="text-zinc-500">Uniswap</dt>

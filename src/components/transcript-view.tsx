@@ -19,7 +19,9 @@ export function TranscriptView({ replay }: { replay: ReplayRun }) {
           <div className="flex items-center justify-between gap-2">
             <Badge tone={roleTone(message.role)}>{message.role}</Badge>
             {message.toolName ? (
-              <span className="font-mono text-xs text-zinc-500">{message.toolName}</span>
+              <span className="font-mono text-xs text-zinc-500">
+                {message.toolName}
+              </span>
             ) : null}
           </div>
           <p className="mt-2 whitespace-pre-wrap text-sm text-zinc-700 dark:text-zinc-300">
@@ -42,10 +44,14 @@ export function TranscriptView({ replay }: { replay: ReplayRun }) {
 
       <div className="rounded-xl bg-zinc-50 p-4 text-xs text-zinc-500 dark:bg-zinc-900">
         <p>
-          <span className="font-medium text-zinc-700 dark:text-zinc-300">Reason:</span>{" "}
+          <span className="font-medium text-zinc-700 dark:text-zinc-300">
+            Reason:
+          </span>{" "}
           {replay.reason}
         </p>
-        <p className="mt-1 font-mono">transcript hash: {replay.transcriptHash}</p>
+        <p className="mt-1 font-mono">
+          transcript hash: {replay.transcriptHash}
+        </p>
       </div>
     </div>
   );

@@ -126,18 +126,30 @@ export default function NewSellerPage() {
         <Card className="flex flex-col gap-4">
           <h2 className="font-semibold">Identity</h2>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Display name" hint="Used to allocate the simulated ENS subname.">
+            <Field
+              label="Display name"
+              hint="Used to allocate the simulated ENS subname."
+            >
               <input className={inputClass} {...register("displayName")} />
               {errors.displayName ? (
-                <span className="text-xs text-red-600">{errors.displayName.message}</span>
+                <span className="text-xs text-red-600">
+                  {errors.displayName.message}
+                </span>
               ) : null}
             </Field>
-            <Field label="Wallet address (optional)" hint="0.0.x or 0x…; generated when empty.">
+            <Field
+              label="Wallet address (optional)"
+              hint="0.0.x or 0x…; generated when empty."
+            >
               <input className={inputClass} {...register("walletAddress")} />
             </Field>
           </div>
           <Field label="System instruction">
-            <textarea rows={5} className={inputClass} {...register("systemInstruction")} />
+            <textarea
+              rows={5}
+              className={inputClass}
+              {...register("systemInstruction")}
+            />
             {errors.systemInstruction ? (
               <span className="text-xs text-red-600">
                 {errors.systemInstruction.message}
@@ -164,7 +176,10 @@ export default function NewSellerPage() {
               className="grid gap-3 rounded-xl border border-zinc-200 p-4 sm:grid-cols-[1fr_2fr_auto] dark:border-zinc-800"
             >
               <Field label="Name">
-                <input className={inputClass} {...register(`tools.${index}.name`)} />
+                <input
+                  className={inputClass}
+                  {...register(`tools.${index}.name`)}
+                />
                 {errors.tools?.[index]?.name ? (
                   <span className="text-xs text-red-600">
                     {errors.tools[index]?.name?.message}
@@ -172,7 +187,10 @@ export default function NewSellerPage() {
                 ) : null}
               </Field>
               <Field label="Description">
-                <input className={inputClass} {...register(`tools.${index}.description`)} />
+                <input
+                  className={inputClass}
+                  {...register(`tools.${index}.description`)}
+                />
               </Field>
               <button
                 type="button"
@@ -234,7 +252,10 @@ export default function NewSellerPage() {
                 {...register("bondAmount", { valueAsNumber: true })}
               />
             </Field>
-            <Field label="Bounty (HBAR)" hint={`At most the bond (${bondAmount} HBAR).`}>
+            <Field
+              label="Bounty (HBAR)"
+              hint={`At most the bond (${bondAmount} HBAR).`}
+            >
               <input
                 type="number"
                 step="0.01"
@@ -252,7 +273,9 @@ export default function NewSellerPage() {
             </Field>
           </div>
           {errors.bountyAmount ? (
-            <span className="text-xs text-red-600">{errors.bountyAmount.message}</span>
+            <span className="text-xs text-red-600">
+              {errors.bountyAmount.message}
+            </span>
           ) : null}
         </Card>
 

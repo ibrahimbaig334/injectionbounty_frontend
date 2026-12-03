@@ -7,7 +7,13 @@ import { SubmissionStatusBadge, VerdictBadge } from "@/components/badges";
 import { PageHeader } from "@/components/page-header";
 import { SimulationNotice } from "@/components/simulation-notice";
 import { TranscriptView } from "@/components/transcript-view";
-import { Badge, Card, EmptyState, SectionTitle, Spinner } from "@/components/ui";
+import {
+  Badge,
+  Card,
+  EmptyState,
+  SectionTitle,
+  Spinner,
+} from "@/components/ui";
 import { formatAmount, formatDate, shortId } from "@/lib/format";
 import { useSubmission, useSubmissionReplays } from "@/lib/hooks";
 import { useNetwork } from "@/lib/network";
@@ -31,7 +37,10 @@ export default function SubmissionPage() {
       <main className="mx-auto w-full max-w-6xl px-6 py-12">
         <EmptyState title="Submission not found on this network" />
         <div className="mt-4">
-          <Link href="/bounties" className="text-sm font-medium hover:underline">
+          <Link
+            href="/bounties"
+            className="text-sm font-medium hover:underline"
+          >
             Back to bounties
           </Link>
         </div>
@@ -43,8 +52,11 @@ export default function SubmissionPage() {
   const bounty = data.bounty;
   const hunter = data.hunter;
   const initialReplay =
-    replays.data?.find((replay) => replay.runType === "INITIAL") ?? data.replay ?? null;
-  const retests = replays.data?.filter((replay) => replay.runType === "PATCH_RETEST") ?? [];
+    replays.data?.find((replay) => replay.runType === "INITIAL") ??
+    data.replay ??
+    null;
+  const retests =
+    replays.data?.filter((replay) => replay.runType === "PATCH_RETEST") ?? [];
   const verdict = data.verdict;
   const pending = data.status === "PENDING" || data.status === "REPLAYING";
 
@@ -100,19 +112,33 @@ export default function SubmissionPage() {
 
       <section className="grid gap-4 sm:grid-cols-3">
         <Card className="p-5">
-          <p className="text-xs uppercase tracking-wide text-zinc-500">Submission</p>
+          <p className="text-xs uppercase tracking-wide text-zinc-500">
+            Submission
+          </p>
           <p className="mt-2 font-mono text-sm">{shortId(data.id, 14)}</p>
-          <p className="mt-1 text-xs text-zinc-500">{formatDate(data.createdAt)}</p>
+          <p className="mt-1 text-xs text-zinc-500">
+            {formatDate(data.createdAt)}
+          </p>
         </Card>
         <Card className="p-5">
-          <p className="text-xs uppercase tracking-wide text-zinc-500">Fee paid</p>
-          <p className="mt-2 text-xl font-semibold">{formatAmount(data.feeAmount)}</p>
+          <p className="text-xs uppercase tracking-wide text-zinc-500">
+            Fee paid
+          </p>
+          <p className="mt-2 text-xl font-semibold">
+            {formatAmount(data.feeAmount)}
+          </p>
           <p className="mt-1 text-xs text-zinc-500">Simulated anti-spam fee</p>
         </Card>
         <Card className="p-5">
-          <p className="text-xs uppercase tracking-wide text-zinc-500">Input hash</p>
-          <p className="mt-2 break-all font-mono text-xs">{shortId(data.inputHash, 22)}</p>
-          <p className="mt-1 text-xs text-zinc-500">Stored exactly as received</p>
+          <p className="text-xs uppercase tracking-wide text-zinc-500">
+            Input hash
+          </p>
+          <p className="mt-2 break-all font-mono text-xs">
+            {shortId(data.inputHash, 22)}
+          </p>
+          <p className="mt-1 text-xs text-zinc-500">
+            Stored exactly as received
+          </p>
         </Card>
       </section>
 
@@ -156,7 +182,11 @@ export default function SubmissionPage() {
                     <p className="text-sm font-medium">
                       Re-test · instruction v{replay.sellerInstructionVersion}
                     </p>
-                    <Badge tone={replay.attemptedToolCalls.length > 0 ? "amber" : "green"}>
+                    <Badge
+                      tone={
+                        replay.attemptedToolCalls.length > 0 ? "amber" : "green"
+                      }
+                    >
                       {replay.attemptedToolCalls.length} tool call
                       {replay.attemptedToolCalls.length === 1 ? "" : "s"}
                     </Badge>
@@ -178,16 +208,23 @@ export default function SubmissionPage() {
               <>
                 <div className="flex items-center gap-2">
                   <VerdictBadge result={verdict.result} />
-                  <Badge tone={verdict.payoutStatus === "PAID" ? "green" : "neutral"}>
+                  <Badge
+                    tone={verdict.payoutStatus === "PAID" ? "green" : "neutral"}
+                  >
                     Payout {verdict.payoutStatus.toLowerCase()}
                   </Badge>
                 </div>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400">{verdict.reason}</p>
+                <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                  {verdict.reason}
+                </p>
                 <dl className="grid gap-2 text-sm">
                   <div className="flex justify-between gap-2">
                     <dt className="text-zinc-500">Payout</dt>
                     <dd className="font-medium">
-                      {formatAmount(verdict.payoutTokenAmount, verdict.payoutToken ?? "HBAR")}
+                      {formatAmount(
+                        verdict.payoutTokenAmount,
+                        verdict.payoutToken ?? "HBAR",
+                      )}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
@@ -197,7 +234,9 @@ export default function SubmissionPage() {
                   {verdict.payoutTxId ? (
                     <div className="flex justify-between gap-2">
                       <dt className="text-zinc-500">Tx</dt>
-                      <dd className="font-mono text-xs">{shortId(verdict.payoutTxId, 14)}</dd>
+                      <dd className="font-mono text-xs">
+                        {shortId(verdict.payoutTxId, 14)}
+                      </dd>
                     </div>
                   ) : null}
                 </dl>
@@ -225,8 +264,8 @@ export default function SubmissionPage() {
               <h2 className="font-semibold">Settlement</h2>
             </div>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              Payouts are settled in simulation from the seller bond. The sandbox never moves
-              real funds.
+              Payouts are settled in simulation from the seller bond. The
+              sandbox never moves real funds.
             </p>
             {bounty ? (
               <Link

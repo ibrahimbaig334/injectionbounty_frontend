@@ -1,6 +1,9 @@
 import { formatDistanceToNow } from "date-fns";
 
-export function formatAmount(value: number | null | undefined, token = "HBAR"): string {
+export function formatAmount(
+  value: number | null | undefined,
+  token = "HBAR",
+): string {
   if (value === null || value === undefined) return `0 ${token}`;
   return `${value.toLocaleString(undefined, {
     minimumFractionDigits: 0,

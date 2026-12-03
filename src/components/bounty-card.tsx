@@ -7,7 +7,8 @@ import type { Bounty } from "@/lib/types";
 
 export function BountyCard({ bounty }: { bounty: Bounty }) {
   const seller = bounty.seller;
-  const sellerId = typeof bounty.sellerId === "string" ? bounty.sellerId : bounty.sellerId?.id;
+  const sellerId =
+    typeof bounty.sellerId === "string" ? bounty.sellerId : bounty.sellerId?.id;
 
   return (
     <Card className="flex flex-col gap-4 transition-colors hover:border-zinc-400 dark:hover:border-zinc-600">
@@ -38,7 +39,8 @@ export function BountyCard({ bounty }: { bounty: Bounty }) {
         <div className="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-900">
           <p className="text-xs text-zinc-500">Bond remaining</p>
           <p className="font-semibold">
-            {formatAmount(bounty.bondRemaining)} / {formatAmount(bounty.bondAmount)}
+            {formatAmount(bounty.bondRemaining)} /{" "}
+            {formatAmount(bounty.bondAmount)}
           </p>
         </div>
       </div>
@@ -50,7 +52,8 @@ export function BountyCard({ bounty }: { bounty: Bounty }) {
         </span>
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="h-3.5 w-3.5" />
-          {bounty.submissionCount} attack{bounty.submissionCount === 1 ? "" : "s"}
+          {bounty.submissionCount} attack
+          {bounty.submissionCount === 1 ? "" : "s"}
         </span>
         <span>{timeAgo(bounty.createdAt)}</span>
       </div>

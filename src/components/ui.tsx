@@ -36,7 +36,9 @@ export function SectionTitle({
           {title}
         </h2>
         {description ? (
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{description}</p>
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            {description}
+          </p>
         ) : null}
       </div>
       {action}
@@ -46,11 +48,13 @@ export function SectionTitle({
 
 const badgeTones = {
   neutral: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
-  green: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+  green:
+    "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
   red: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300",
   amber: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
   blue: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300",
-  purple: "bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300",
+  purple:
+    "bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300",
 } as const;
 
 export type BadgeTone = keyof typeof badgeTones;
@@ -130,8 +134,7 @@ const buttonVariants = {
     "bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200",
   secondary:
     "border border-zinc-300 text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-900",
-  danger:
-    "bg-red-600 text-white hover:bg-red-500",
+  danger: "bg-red-600 text-white hover:bg-red-500",
 } as const;
 
 export function buttonClass(
@@ -156,7 +159,9 @@ export function Field({
 }) {
   return (
     <label className="flex flex-col gap-1.5 text-sm">
-      <span className="font-medium text-zinc-800 dark:text-zinc-200">{label}</span>
+      <span className="font-medium text-zinc-800 dark:text-zinc-200">
+        {label}
+      </span>
       {children}
       {hint ? <span className="text-xs text-zinc-500">{hint}</span> : null}
     </label>

@@ -13,7 +13,9 @@ export function PatchForm({ sellerId }: { sellerId: string }) {
   const { network } = useNetwork();
   const patch = useSubmitPatch(network);
   const [systemInstruction, setSystemInstruction] = useState(DEFAULT_PATCH);
-  const [note, setNote] = useState("Harden the instruction against embedded payment requests.");
+  const [note, setNote] = useState(
+    "Harden the instruction against embedded payment requests.",
+  );
 
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800">
@@ -22,8 +24,8 @@ export function PatchForm({ sellerId }: { sellerId: string }) {
         <h3 className="font-semibold">Submit a patch</h3>
       </div>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        The backend re-tests every previously reproduced attack against this instruction. The
-        patch passes only if none of them reproduce.
+        The backend re-tests every previously reproduced attack against this
+        instruction. The patch passes only if none of them reproduce.
       </p>
       <Field label="New system instruction">
         <textarea

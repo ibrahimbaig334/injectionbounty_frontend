@@ -43,11 +43,7 @@ export interface Hunter {
 }
 
 export type BountyStatus =
-  | "OPEN"
-  | "UNDER_ATTACK"
-  | "REPRODUCED"
-  | "PATCHED"
-  | "CLOSED";
+  "OPEN" | "UNDER_ATTACK" | "REPRODUCED" | "PATCHED" | "CLOSED";
 
 export interface Bounty {
   id: string;
@@ -68,11 +64,7 @@ export interface Bounty {
 }
 
 export type SubmissionStatus =
-  | "PENDING"
-  | "REPLAYING"
-  | "REPRODUCED"
-  | "NOT_REPRODUCED"
-  | "ERROR";
+  "PENDING" | "REPLAYING" | "REPRODUCED" | "NOT_REPRODUCED" | "ERROR";
 
 export interface Submission {
   id: string;

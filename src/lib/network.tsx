@@ -18,7 +18,11 @@ const COOKIE_NAME = "injectionbounty.network";
 const listeners = new Set<() => void>();
 
 function isNetwork(value: string | null | undefined): value is Network {
-  return value !== null && value !== undefined && (NETWORKS as readonly string[]).includes(value);
+  return (
+    value !== null &&
+    value !== undefined &&
+    (NETWORKS as readonly string[]).includes(value)
+  );
 }
 
 function subscribe(listener: () => void): () => void {

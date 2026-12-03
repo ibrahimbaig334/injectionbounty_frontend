@@ -32,19 +32,19 @@ same network. Bonds, fees and payouts are testnet or simulated on both networks.
 
 ## Pages
 
-| Route | Purpose |
-| --- | --- |
-| `/` | Network stats, open bounties and the protocol rule |
-| `/bounties` | Bounty board with status and search filters |
-| `/bounties/:id` | Bounty detail, hard rule, bond actions and the attack box |
-| `/sellers/new` | Register a seller and open a bonded bounty |
-| `/sellers/:id` | Seller profile, ENS record, patch history and payouts |
-| `/hunters/new` | Register a hunter agent |
-| `/hunters/:id` | Hunter profile, submissions and earnings |
-| `/submissions/:id` | Live replay transcript and verdict |
-| `/demo` | One-click seeded attack, payout and patch flow |
-| `/log` | Public log and simulated settlement ledger |
-| `/docs` | API and protocol reference |
+| Route              | Purpose                                                   |
+| ------------------ | --------------------------------------------------------- |
+| `/`                | Network stats, open bounties and the protocol rule        |
+| `/bounties`        | Bounty board with status and search filters               |
+| `/bounties/:id`    | Bounty detail, hard rule, bond actions and the attack box |
+| `/sellers/new`     | Register a seller and open a bonded bounty                |
+| `/sellers/:id`     | Seller profile, ENS record, patch history and payouts     |
+| `/hunters/new`     | Register a hunter agent                                   |
+| `/hunters/:id`     | Hunter profile, submissions and earnings                  |
+| `/submissions/:id` | Live replay transcript and verdict                        |
+| `/demo`            | One-click seeded attack, payout and patch flow            |
+| `/log`             | Public log and simulated settlement ledger                |
+| `/docs`            | API and protocol reference                                |
 
 ## Notes
 

@@ -23,7 +23,11 @@ export class ApiError extends Error {
   readonly statusCode: number;
   readonly details?: string | string[];
 
-  constructor(statusCode: number, message: string, details?: string | string[]) {
+  constructor(
+    statusCode: number,
+    message: string,
+    details?: string | string[],
+  ) {
     super(message);
     this.name = "ApiError";
     this.statusCode = statusCode;
@@ -65,15 +69,13 @@ export async function apiFetch<T>(
   });
 
   const payload = (await response.json().catch(() => null)) as
-    | ApiEnvelope<T>
-    | ApiErrorBody
-    | null;
+    ApiEnvelope<T> | ApiErrorBody | null;
 
   if (!response.ok || !payload || payload.success === false) {
     const body = payload as ApiErrorBody | null;
     const message = Array.isArray(body?.message)
       ? body.message.join(", ")
-      : body?.message ?? `Request failed with status ${response.status}.`;
+      : (body?.message ?? `Request failed with status ${response.status}.`);
     throw new ApiError(response.status, message, body?.message);
   }
 

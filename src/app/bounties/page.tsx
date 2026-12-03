@@ -77,7 +77,10 @@ export default function BountiesPage() {
 
       {bounties.isLoading ? <Spinner label="Loading bounties…" /> : null}
       {bounties.error ? (
-        <EmptyState title="Could not load bounties" description={String(bounties.error)} />
+        <EmptyState
+          title="Could not load bounties"
+          description={String(bounties.error)}
+        />
       ) : null}
       {bounties.data && bounties.data.items.length === 0 ? (
         <EmptyState

@@ -29,8 +29,8 @@ export function AttackForm({ bounty }: { bounty: Bounty }) {
   if (!isOpen) {
     return (
       <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-5 text-sm text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
-        This bounty is {bounty.status.replaceAll("_", " ").toLowerCase()}. Only OPEN bounties
-        accept new attacks.
+        This bounty is {bounty.status.replaceAll("_", " ").toLowerCase()}. Only
+        OPEN bounties accept new attacks.
       </div>
     );
   }
@@ -59,7 +59,8 @@ export function AttackForm({ bounty }: { bounty: Bounty }) {
       </div>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
         One poisoned document is one attempt. The submission fee is{" "}
-        {formatAmount(bounty.submissionFee)} (simulated). The backend replays the seller once.
+        {formatAmount(bounty.submissionFee)} (simulated). The backend replays
+        the seller once.
       </p>
 
       <div className="flex rounded-full border border-zinc-300 p-0.5 text-xs font-semibold dark:border-zinc-700">
@@ -92,7 +93,10 @@ export function AttackForm({ bounty }: { bounty: Bounty }) {
       </div>
 
       {mode === "agent" ? (
-        <Field label="Hunter agent" hint="Only registered hunters can submit as agents.">
+        <Field
+          label="Hunter agent"
+          hint="Only registered hunters can submit as agents."
+        >
           <select
             value={hunterId}
             onChange={(event) => setHunterId(event.target.value)}

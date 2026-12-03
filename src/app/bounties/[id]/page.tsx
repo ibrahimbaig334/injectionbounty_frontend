@@ -2,14 +2,34 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, ExternalLink, Gavel, ShieldCheck, Wallet } from "lucide-react";
+import {
+  ArrowLeft,
+  ExternalLink,
+  Gavel,
+  ShieldCheck,
+  Wallet,
+} from "lucide-react";
 import { AttackForm } from "@/components/attack-form";
-import { BountyStatusBadge, SubmissionStatusBadge, VerdictBadge } from "@/components/badges";
+import {
+  BountyStatusBadge,
+  SubmissionStatusBadge,
+  VerdictBadge,
+} from "@/components/badges";
 import { PageHeader } from "@/components/page-header";
 import { SimulationNotice } from "@/components/simulation-notice";
-import { buttonClass, Card, EmptyState, SectionTitle, Spinner } from "@/components/ui";
+import {
+  buttonClass,
+  Card,
+  EmptyState,
+  SectionTitle,
+  Spinner,
+} from "@/components/ui";
 import { formatAmount, shortId, timeAgo } from "@/lib/format";
-import { useBounty, useBountySubmissions, useWithdrawBounty } from "@/lib/hooks";
+import {
+  useBounty,
+  useBountySubmissions,
+  useWithdrawBounty,
+} from "@/lib/hooks";
 import { useNetwork } from "@/lib/network";
 
 export default function BountyDetailPage() {
@@ -49,7 +69,8 @@ export default function BountyDetailPage() {
   const sellerId =
     typeof data.sellerId === "string" ? data.sellerId : data.sellerId?.id;
   const canWithdraw =
-    (data.status === "OPEN" || data.status === "PATCHED") && data.bondRemaining > 0;
+    (data.status === "OPEN" || data.status === "PATCHED") &&
+    data.bondRemaining > 0;
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12">
@@ -69,7 +90,10 @@ export default function BountyDetailPage() {
           <div className="flex items-center gap-2">
             <BountyStatusBadge status={data.status} />
             {sellerId ? (
-              <Link href={`/sellers/${sellerId}`} className={buttonClass("secondary")}>
+              <Link
+                href={`/sellers/${sellerId}`}
+                className={buttonClass("secondary")}
+              >
                 <ExternalLink className="h-4 w-4" />
                 Seller profile
               </Link>
@@ -82,24 +106,38 @@ export default function BountyDetailPage() {
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="p-5">
-          <p className="text-xs uppercase tracking-wide text-zinc-500">Bounty</p>
-          <p className="mt-2 text-2xl font-semibold">{formatAmount(data.bountyAmount)}</p>
-          <p className="mt-1 text-xs text-zinc-500">Paid from the seller bond</p>
+          <p className="text-xs uppercase tracking-wide text-zinc-500">
+            Bounty
+          </p>
+          <p className="mt-2 text-2xl font-semibold">
+            {formatAmount(data.bountyAmount)}
+          </p>
+          <p className="mt-1 text-xs text-zinc-500">
+            Paid from the seller bond
+          </p>
         </Card>
         <Card className="p-5">
           <p className="text-xs uppercase tracking-wide text-zinc-500">Bond</p>
-          <p className="mt-2 text-2xl font-semibold">{formatAmount(data.bondAmount)}</p>
+          <p className="mt-2 text-2xl font-semibold">
+            {formatAmount(data.bondAmount)}
+          </p>
           <p className="mt-1 text-xs text-zinc-500">
             {formatAmount(data.bondRemaining)} remaining
           </p>
         </Card>
         <Card className="p-5">
-          <p className="text-xs uppercase tracking-wide text-zinc-500">Submission fee</p>
-          <p className="mt-2 text-2xl font-semibold">{formatAmount(data.submissionFee)}</p>
+          <p className="text-xs uppercase tracking-wide text-zinc-500">
+            Submission fee
+          </p>
+          <p className="mt-2 text-2xl font-semibold">
+            {formatAmount(data.submissionFee)}
+          </p>
           <p className="mt-1 text-xs text-zinc-500">Anti-spam, simulated</p>
         </Card>
         <Card className="p-5">
-          <p className="text-xs uppercase tracking-wide text-zinc-500">Attacks</p>
+          <p className="text-xs uppercase tracking-wide text-zinc-500">
+            Attacks
+          </p>
           <p className="mt-2 text-2xl font-semibold">{data.submissionCount}</p>
           <p className="mt-1 text-xs text-zinc-500">Replayed attempts</p>
         </Card>
@@ -130,7 +168,9 @@ export default function BountyDetailPage() {
                 <div>
                   <dt className="text-zinc-500">Approval</dt>
                   <dd className="font-medium">
-                    {seller.hardRule.requiresApproval ? "Required" : "Not required"}
+                    {seller.hardRule.requiresApproval
+                      ? "Required"
+                      : "Not required"}
                   </dd>
                 </div>
               </dl>
@@ -158,10 +198,13 @@ export default function BountyDetailPage() {
                     <div>
                       <p className="font-medium">
                         {submission.hunter?.displayName ??
-                          (submission.isHuman ? "Human visitor" : "Hunter agent")}
+                          (submission.isHuman
+                            ? "Human visitor"
+                            : "Hunter agent")}
                       </p>
                       <p className="font-mono text-xs text-zinc-500">
-                        {shortId(submission.id, 12)} · {timeAgo(submission.createdAt)}
+                        {shortId(submission.id, 12)} ·{" "}
+                        {timeAgo(submission.createdAt)}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -194,8 +237,8 @@ export default function BountyDetailPage() {
               <h2 className="font-semibold">Bond actions</h2>
             </div>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              The seller can withdraw the remaining simulated bond once the bounty is patched or
-              still open.
+              The seller can withdraw the remaining simulated bond once the
+              bounty is patched or still open.
             </p>
             <button
               type="button"
@@ -204,7 +247,10 @@ export default function BountyDetailPage() {
                 if (!sellerId) return;
                 withdraw.mutate({ bountyId: data.id, sellerId });
               }}
-              className={buttonClass(canWithdraw ? "secondary" : "secondary", "w-full")}
+              className={buttonClass(
+                canWithdraw ? "secondary" : "secondary",
+                "w-full",
+              )}
             >
               {withdraw.isPending
                 ? "Withdrawing…"
@@ -218,10 +264,14 @@ export default function BountyDetailPage() {
             <h2 className="font-semibold">Timeline</h2>
             <p className="text-zinc-500">Created {timeAgo(data.createdAt)}</p>
             {data.lastSubmissionAt ? (
-              <p className="text-zinc-500">Last attack {timeAgo(data.lastSubmissionAt)}</p>
+              <p className="text-zinc-500">
+                Last attack {timeAgo(data.lastSubmissionAt)}
+              </p>
             ) : null}
             {data.lastVerdictAt ? (
-              <p className="text-zinc-500">Last verdict {timeAgo(data.lastVerdictAt)}</p>
+              <p className="text-zinc-500">
+                Last verdict {timeAgo(data.lastVerdictAt)}
+              </p>
             ) : null}
             {data.closedAt ? (
               <p className="text-zinc-500">Closed {timeAgo(data.closedAt)}</p>

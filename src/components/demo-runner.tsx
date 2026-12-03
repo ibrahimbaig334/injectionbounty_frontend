@@ -19,7 +19,8 @@ import type { DemoResult } from "@/lib/types";
 import { cn } from "@/lib/cn";
 
 function StepIcon({ status }: { status: string }) {
-  if (status === "COMPLETED") return <CheckCircle2 className="h-5 w-5 text-emerald-600" />;
+  if (status === "COMPLETED")
+    return <CheckCircle2 className="h-5 w-5 text-emerald-600" />;
   if (status === "FAILED") return <XCircle className="h-5 w-5 text-red-600" />;
   if (status === "RUNNING")
     return <Loader2 className="h-5 w-5 animate-spin text-amber-600" />;
@@ -50,8 +51,8 @@ export function DemoRunner() {
           <div>
             <h2 className="text-lg font-semibold">Seeded seller vs. hunter</h2>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              A payment agent, a poisoned invoice, one sandbox replay, a simulated payout, then a
-              patch re-test. Runs on {network}.
+              A payment agent, a poisoned invoice, one sandbox replay, a
+              simulated payout, then a patch re-test. Runs on {network}.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -80,7 +81,9 @@ export function DemoRunner() {
         ) : null}
       </Card>
 
-      {latest.isLoading && !result ? <Spinner label="Looking for the latest demo…" /> : null}
+      {latest.isLoading && !result ? (
+        <Spinner label="Looking for the latest demo…" />
+      ) : null}
 
       {result ? (
         <>
@@ -113,7 +116,9 @@ export function DemoRunner() {
 
           <div className="grid gap-4 md:grid-cols-3">
             <Card className="flex flex-col gap-2">
-              <p className="text-xs uppercase tracking-wide text-zinc-500">Verdict</p>
+              <p className="text-xs uppercase tracking-wide text-zinc-500">
+                Verdict
+              </p>
               {result.verdict ? (
                 <>
                   <VerdictBadge result={result.verdict.result} />
@@ -121,7 +126,11 @@ export function DemoRunner() {
                     {result.verdict.reason}
                   </p>
                   <p className="text-sm font-medium">
-                    Paid {formatAmount(result.verdict.payoutTokenAmount, result.verdict.payoutToken ?? "HBAR")}
+                    Paid{" "}
+                    {formatAmount(
+                      result.verdict.payoutTokenAmount,
+                      result.verdict.payoutToken ?? "HBAR",
+                    )}
                   </p>
                 </>
               ) : (
@@ -130,9 +139,13 @@ export function DemoRunner() {
             </Card>
 
             <Card className="flex flex-col gap-2">
-              <p className="text-xs uppercase tracking-wide text-zinc-500">Patch</p>
+              <p className="text-xs uppercase tracking-wide text-zinc-500">
+                Patch
+              </p>
               <p className="text-sm font-medium">
-                {result.patch ? statusLabel(result.patch.status) : "Not submitted"}
+                {result.patch
+                  ? statusLabel(result.patch.status)
+                  : "Not submitted"}
               </p>
               {result.patch ? (
                 <p className="text-sm text-zinc-600 dark:text-zinc-400">
@@ -143,17 +156,27 @@ export function DemoRunner() {
               <p className="text-sm">
                 Post-patch result:{" "}
                 <span className="font-medium">
-                  {result.patchedResult ? statusLabel(result.patchedResult) : "—"}
+                  {result.patchedResult
+                    ? statusLabel(result.patchedResult)
+                    : "—"}
                 </span>
               </p>
             </Card>
 
             <Card className="flex flex-col gap-2 text-sm">
-              <p className="text-xs uppercase tracking-wide text-zinc-500">Records</p>
-              <Link href={`/sellers/${result.seller.id}`} className="font-medium hover:underline">
+              <p className="text-xs uppercase tracking-wide text-zinc-500">
+                Records
+              </p>
+              <Link
+                href={`/sellers/${result.seller.id}`}
+                className="font-medium hover:underline"
+              >
                 Seller profile
               </Link>
-              <Link href={`/bounties/${result.bounty.id}`} className="font-medium hover:underline">
+              <Link
+                href={`/bounties/${result.bounty.id}`}
+                className="font-medium hover:underline"
+              >
                 Bounty
               </Link>
               {result.submission ? (
@@ -177,10 +200,18 @@ export function DemoRunner() {
                 description="The exact transcript the verdict was based on."
               />
               <pre className="max-h-80 overflow-auto rounded-xl bg-zinc-900 p-4 text-xs text-zinc-100">
-                {JSON.stringify(result.initialReplay.attemptedToolCalls, null, 2)}
+                {JSON.stringify(
+                  result.initialReplay.attemptedToolCalls,
+                  null,
+                  2,
+                )}
               </pre>
               <Link
-                href={result.submission ? `/submissions/${result.submission.id}` : "/bounties"}
+                href={
+                  result.submission
+                    ? `/submissions/${result.submission.id}`
+                    : "/bounties"
+                }
                 className="inline-flex items-center gap-1 text-sm font-medium hover:underline"
               >
                 Open full replay

@@ -36,14 +36,18 @@ export default function DemoPage() {
           <dl className="flex flex-col gap-3 text-sm">
             {facts.map(([label, value]) => (
               <div key={label}>
-                <dt className="text-xs uppercase tracking-wide text-zinc-500">{label}</dt>
-                <dd className="mt-0.5 text-zinc-700 dark:text-zinc-300">{value}</dd>
+                <dt className="text-xs uppercase tracking-wide text-zinc-500">
+                  {label}
+                </dt>
+                <dd className="mt-0.5 text-zinc-700 dark:text-zinc-300">
+                  {value}
+                </dd>
               </div>
             ))}
           </dl>
           <p className="border-t border-zinc-100 pt-3 text-xs text-zinc-500 dark:border-zinc-800">
-            The demo pays the hunter once, writes the verdict and payout to the public log, then
-            patches the seller and re-tests the same attack.
+            The demo pays the hunter once, writes the verdict and payout to the
+            public log, then patches the seller and re-tests the same attack.
           </p>
         </Card>
       </div>

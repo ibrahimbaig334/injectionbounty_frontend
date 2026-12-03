@@ -50,7 +50,10 @@ export function SiteNav() {
 
         <div className="flex items-center gap-3">
           <NetworkSwitcher />
-          <Link href="/sellers/new" className={buttonClass("primary", "px-4 py-2")}>
+          <Link
+            href="/sellers/new"
+            className={buttonClass("primary", "px-4 py-2")}
+          >
             Register seller
             <ArrowRight className="h-4 w-4" />
           </Link>

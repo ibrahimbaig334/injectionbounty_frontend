@@ -127,16 +127,27 @@ export default function PublicLogPage() {
                     <div className="flex items-center gap-2">
                       <Badge tone="neutral">#{entry.sequence}</Badge>
                       <Badge tone="blue">{entry.type}</Badge>
-                      <span className="text-xs text-zinc-500">{entry.actorName}</span>
+                      <span className="text-xs text-zinc-500">
+                        {entry.actorName}
+                      </span>
                     </div>
-                    <span className="text-xs text-zinc-500">{formatDate(entry.createdAt)}</span>
+                    <span className="text-xs text-zinc-500">
+                      {formatDate(entry.createdAt)}
+                    </span>
                   </div>
-                  <p className="text-sm text-zinc-700 dark:text-zinc-300">{entry.summary}</p>
+                  <p className="text-sm text-zinc-700 dark:text-zinc-300">
+                    {entry.summary}
+                  </p>
                   <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-500">
-                    <span className="font-mono">hash {shortId(entry.hash, 16)}</span>
+                    <span className="font-mono">
+                      hash {shortId(entry.hash, 16)}
+                    </span>
                     <span>Hedera {entry.hederaStatus.toLowerCase()}</span>
                     {link ? (
-                      <Link href={link.href} className="font-medium hover:underline">
+                      <Link
+                        href={link.href}
+                        className="font-medium hover:underline"
+                      >
                         view {link.label}
                       </Link>
                     ) : null}
@@ -179,7 +190,9 @@ export default function PublicLogPage() {
                     <td className="px-4 py-3">
                       <Badge tone="neutral">{entry.type}</Badge>
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs">{entry.from}</td>
+                    <td className="px-4 py-3 font-mono text-xs">
+                      {entry.from}
+                    </td>
                     <td className="px-4 py-3 font-mono text-xs">{entry.to}</td>
                     <td className="px-4 py-3 font-medium">
                       {formatAmount(entry.amount, entry.currency)}
