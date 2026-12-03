@@ -10,11 +10,12 @@ import {
 } from "react";
 import {
   DEFAULT_NETWORK,
+  NETWORK_COOKIE,
   NETWORKS,
   type Network,
 } from "@/constants/app.constants";
 
-const COOKIE_NAME = "injectionbounty.network";
+const COOKIE_NAME = NETWORK_COOKIE;
 const listeners = new Set<() => void>();
 
 function isNetwork(value: string | null | undefined): value is Network {

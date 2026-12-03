@@ -5,6 +5,9 @@ import {
   APP_DESCRIPTION,
   APP_NAME,
   APP_TAGLINE,
+  DEFAULT_NETWORK,
+  NETWORK_COOKIE,
+  NETWORKS,
   type Network,
 } from "@/constants/app.constants";
 import { Providers } from "@/components/providers";
@@ -29,10 +32,11 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const cookieStore = await cookies();
+  const cookieNetwork = cookieStore.get(NETWORK_COOKIE)?.value;
   const initialNetwork: Network =
-    cookieStore.get("injectionbounty.network")?.value === "MAINNET"
-      ? "MAINNET"
-      : "TESTNET";
+    cookieNetwork && (NETWORKS as readonly string[]).includes(cookieNetwork)
+      ? (cookieNetwork as Network)
+      : DEFAULT_NETWORK;
 
   return (
     <html
