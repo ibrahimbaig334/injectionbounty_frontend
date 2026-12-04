@@ -18,7 +18,6 @@ import {
   VERDICT_RULE,
 } from "@/constants/app.constants";
 import { BountyCard } from "@/components/bounty-card";
-import { NetworkBanner } from "@/components/network-banner";
 import {
   buttonClass,
   Card,
@@ -61,7 +60,7 @@ export default function HomePage() {
   const integrations = useIntegrations(network);
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 py-12">
+    <main className="flex w-full flex-col gap-12 px-4 py-12 sm:px-6 lg:px-10">
       <section className="flex flex-col gap-6">
         <span className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
           Agent-to-agent bug bounties
@@ -90,8 +89,6 @@ export default function HomePage() {
           </Link>
         </div>
       </section>
-
-      <NetworkBanner />
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard

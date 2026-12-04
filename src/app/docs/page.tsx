@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { BookOpen, Code2, ExternalLink } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
-import { NetworkBanner } from "@/components/network-banner";
 import { Badge, Card, SectionTitle, Spinner } from "@/components/ui";
 import {
   API_BASE_URL,
@@ -100,7 +99,7 @@ export default function DocsPage() {
   const integrations = useIntegrations(network);
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12">
+    <main className="flex w-full flex-col gap-8 px-4 py-12 sm:px-6 lg:px-10">
       <PageHeader
         eyebrow="Developer docs"
         title="API and protocol"
@@ -117,8 +116,6 @@ export default function DocsPage() {
           </a>
         }
       />
-
-      <NetworkBanner />
 
       <div className="grid gap-4 md:grid-cols-3">
         <Card className="flex flex-col gap-2">

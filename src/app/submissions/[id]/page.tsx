@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import { SubmissionStatusBadge, VerdictBadge } from "@/components/badges";
 import { PageHeader } from "@/components/page-header";
-import { NetworkBanner } from "@/components/network-banner";
 import { TranscriptView } from "@/components/transcript-view";
 import {
   Badge,
@@ -32,7 +31,7 @@ export default function SubmissionPage() {
 
   if (submission.isLoading) {
     return (
-      <main className="mx-auto w-full max-w-6xl px-6 py-12">
+      <main className="w-full px-4 py-12 sm:px-6 lg:px-10">
         <Spinner label="Loading submission…" />
       </main>
     );
@@ -40,7 +39,7 @@ export default function SubmissionPage() {
 
   if (submission.error || !submission.data) {
     return (
-      <main className="mx-auto w-full max-w-6xl px-6 py-12">
+      <main className="w-full px-4 py-12 sm:px-6 lg:px-10">
         <EmptyState title="Submission not found on this network" />
         <div className="mt-4">
           <Link
@@ -67,7 +66,7 @@ export default function SubmissionPage() {
   const pending = data.status === "PENDING" || data.status === "REPLAYING";
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12">
+    <main className="flex w-full flex-col gap-8 px-4 py-12 sm:px-6 lg:px-10">
       {bounty ? (
         <Link
           href={`/bounties/${bounty.id}`}
@@ -101,8 +100,6 @@ export default function SubmissionPage() {
           </div>
         }
       />
-
-      <NetworkBanner />
 
       {pending ? (
         <Card className="flex items-center gap-3">

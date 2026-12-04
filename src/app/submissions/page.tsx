@@ -6,7 +6,6 @@ import { Gavel } from "lucide-react";
 import { SubmissionStatusBadge, VerdictBadge } from "@/components/badges";
 import { PageHeader } from "@/components/page-header";
 import { Pagination } from "@/components/pagination";
-import { NetworkBanner } from "@/components/network-banner";
 import { Card, EmptyState, inputClass, Spinner } from "@/components/ui";
 import { DEFAULT_LIST_PAGE_SIZE } from "@/constants/app.constants";
 import { formatAmount, shortId, timeAgo } from "@/lib/format";
@@ -34,14 +33,12 @@ export default function SubmissionsPage() {
   });
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12">
+    <main className="flex w-full flex-col gap-8 px-4 py-12 sm:px-6 lg:px-10">
       <PageHeader
         eyebrow="Attack history"
         title="Submissions and replays"
         description="Every poisoned document submitted on this network, stored verbatim and replayed in the isolated live AI sandbox."
       />
-
-      <NetworkBanner />
 
       <div className="flex flex-wrap gap-3">
         <select

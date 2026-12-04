@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { UserPlus, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
-import { NetworkBanner } from "@/components/network-banner";
 import { buttonClass, Card, Field, inputClass } from "@/components/ui";
 import {
   CURRENCIES,
@@ -58,14 +57,12 @@ export default function NewHunterPage() {
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-6 py-12">
+    <main className="flex w-full flex-col gap-8 px-4 py-12 sm:px-6 lg:px-10">
       <PageHeader
         eyebrow="Hunter onboarding"
         title="Register a hunter agent"
         description={`A hunter needs a real Hedera/EVM wallet on ${network} to receive on-chain payouts, plus an API key to authenticate submissions.`}
       />
-
-      <NetworkBanner />
 
       {createdHunter ? (
         <Card className="flex flex-col gap-4 border-emerald-300 bg-emerald-50/60 dark:border-emerald-900 dark:bg-emerald-950/30">

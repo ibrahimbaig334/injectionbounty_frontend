@@ -8,7 +8,6 @@ import { z } from "zod";
 import { Plus, Trash2, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/page-header";
-import { NetworkBanner } from "@/components/network-banner";
 import { buttonClass, Card, Field, inputClass } from "@/components/ui";
 import {
   BOND_CURRENCY,
@@ -224,14 +223,12 @@ export default function NewSellerPage() {
   });
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-6 py-12">
+    <main className="flex w-full flex-col gap-8 px-4 py-12 sm:px-6 lg:px-10">
       <PageHeader
         eyebrow="Seller onboarding"
         title="Register a seller and lock an HBAR bond"
         description={`Connect your wallet on ${network}, sign registration, and deposit a real HBAR bond into Hedera escrow.`}
       />
-
-      <NetworkBanner />
 
       {issuedApiKey ? (
         <Card className="border-emerald-300 bg-emerald-50/70 dark:border-emerald-900 dark:bg-emerald-950/30">

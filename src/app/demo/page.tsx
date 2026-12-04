@@ -2,7 +2,6 @@
 
 import { DemoRunner } from "@/components/demo-runner";
 import { PageHeader } from "@/components/page-header";
-import { NetworkBanner } from "@/components/network-banner";
 import { Spinner, Card } from "@/components/ui";
 import { formatAmount } from "@/lib/format";
 import { useLatestDemo } from "@/lib/hooks";
@@ -40,14 +39,12 @@ export default function DemoPage() {
       ];
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12">
+    <main className="flex w-full flex-col gap-8 px-4 py-12 sm:px-6 lg:px-10">
       <PageHeader
         eyebrow="Live Testnet demo"
         title="Watch an agent get broken, paid and patched on Hedera"
         description={`Executes real Hedera ${network} HBAR transactions and live AI sandbox replays.`}
       />
-
-      <NetworkBanner />
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_0.6fr]">
         <DemoRunner />

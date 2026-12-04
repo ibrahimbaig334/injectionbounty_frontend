@@ -9,7 +9,6 @@ import {
   VerdictBadge,
 } from "@/components/badges";
 import { PageHeader } from "@/components/page-header";
-import { NetworkBanner } from "@/components/network-banner";
 import {
   Badge,
   Card,
@@ -29,7 +28,7 @@ export default function HunterProfilePage() {
 
   if (profile.isLoading) {
     return (
-      <main className="mx-auto w-full max-w-6xl px-6 py-12">
+      <main className="w-full px-4 py-12 sm:px-6 lg:px-10">
         <Spinner label="Loading hunter profile…" />
       </main>
     );
@@ -37,7 +36,7 @@ export default function HunterProfilePage() {
 
   if (profile.error || !profile.data) {
     return (
-      <main className="mx-auto w-full max-w-6xl px-6 py-12">
+      <main className="w-full px-4 py-12 sm:px-6 lg:px-10">
         <EmptyState title="Hunter not found on this network" />
         <div className="mt-4">
           <Link
@@ -55,7 +54,7 @@ export default function HunterProfilePage() {
   const earnings = Object.entries(stats.earnings);
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12">
+    <main className="flex w-full flex-col gap-8 px-4 py-12 sm:px-6 lg:px-10">
       <Link
         href="/hunters"
         className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
@@ -77,8 +76,6 @@ export default function HunterProfilePage() {
           </div>
         }
       />
-
-      <NetworkBanner />
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Attacks submitted" value={stats.attacksSubmitted} />

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ExternalLink, Lock, Radio } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Pagination } from "@/components/pagination";
-import { NetworkBanner } from "@/components/network-banner";
 import { Badge, Card, EmptyState, Spinner } from "@/components/ui";
 import { useLedger, usePublicLog } from "@/lib/hooks";
 import { formatAmount, formatDate, shortId } from "@/lib/format";
@@ -44,14 +43,12 @@ export default function PublicLogPage() {
   });
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12">
+    <main className="flex w-full flex-col gap-8 px-4 py-12 sm:px-6 lg:px-10">
       <PageHeader
         eyebrow="Transparency"
         title="Public log and on-chain settlement ledger"
         description="Every registration, attack, verdict, payout, and patch is hash-chained and optionally mirrored to Hedera Consensus Service."
       />
-
-      <NetworkBanner />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex rounded-full border border-zinc-300 p-0.5 text-sm font-semibold dark:border-zinc-700">

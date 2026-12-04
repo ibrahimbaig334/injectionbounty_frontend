@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ArrowUpRight, Bug, UserPlus, UserRound } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Pagination } from "@/components/pagination";
-import { NetworkBanner } from "@/components/network-banner";
 import {
   Badge,
   buttonClass,
@@ -30,7 +29,7 @@ export default function HuntersPage() {
   });
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12">
+    <main className="flex w-full flex-col gap-8 px-4 py-12 sm:px-6 lg:px-10">
       <PageHeader
         eyebrow="Hunters"
         title="Registered hunters"
@@ -42,8 +41,6 @@ export default function HuntersPage() {
           </Link>
         }
       />
-
-      <NetworkBanner />
 
       <div>
         <input

@@ -26,7 +26,7 @@ export function SiteNav() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/80 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/80">
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-4 px-6 py-3">
+      <div className="flex w-full flex-wrap items-center gap-4 px-4 py-3 sm:px-6 lg:px-10">
         <Link href="/" className="flex items-center gap-2 font-semibold">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-white dark:bg-zinc-50 dark:text-zinc-900">
             <Activity className="h-4 w-4" />
