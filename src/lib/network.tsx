@@ -1,61 +1,18 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
-import {
-  DEFAULT_NETWORK,
-  NETWORK_COOKIE,
-  NETWORKS,
-  type Network,
-} from "@/constants/app.constants";
-
-const COOKIE_NAME = NETWORK_COOKIE;
-const listeners = new Set<() => void>();
-
-function isNetwork(value: string | null | undefined): value is Network {
-  return (
-    value !== null &&
-    value !== undefined &&
-    (NETWORKS as readonly string[]).includes(value)
-  );
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  window.addEventListener("storage", listener);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", listener);
-  };
-}
-
-function notify(): void {
-  for (const listener of listeners) listener();
-}
-
-function readCookie(): Network | null {
-  const match = document.cookie.match(
-    new RegExp(`(?:^|; )${COOKIE_NAME.replaceAll(".", "\\.")}=([^;]*)`),
-  );
-  const value = match?.[1];
-  return isNetwork(value) ? value : null;
-}
+import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { DEFAULT_NETWORK, type Network } from "@/constants/app.constants";
 
 interface NetworkContextValue {
   network: Network;
-  setNetwork: (network: Network) => void;
-  toggleNetwork: () => void;
-  isMainnet: boolean;
 }
 
 const NetworkContext = createContext<NetworkContextValue | null>(null);
 
+/**
+ * The active network is fixed in code, not user-selectable.
+ * Change `DEFAULT_NETWORK` (or pass `initialNetwork` here) to switch networks.
+ */
 export function NetworkProvider({
   children,
   initialNetwork = DEFAULT_NETWORK,
@@ -63,30 +20,7 @@ export function NetworkProvider({
   children: ReactNode;
   initialNetwork?: Network;
 }) {
-  const network = useSyncExternalStore(
-    subscribe,
-    () => readCookie() ?? initialNetwork,
-    () => initialNetwork,
-  );
-
-  const setNetwork = useCallback((next: Network) => {
-    document.cookie = `${COOKIE_NAME}=${next}; path=/; max-age=31536000; samesite=lax`;
-    notify();
-  }, []);
-
-  const toggleNetwork = useCallback(() => {
-    setNetwork(network === "TESTNET" ? "MAINNET" : "TESTNET");
-  }, [network, setNetwork]);
-
-  const value = useMemo(
-    () => ({
-      network,
-      setNetwork,
-      toggleNetwork,
-      isMainnet: network === "MAINNET",
-    }),
-    [network, setNetwork, toggleNetwork],
-  );
+  const value = useMemo(() => ({ network: initialNetwork }), [initialNetwork]);
 
   return (
     <NetworkContext.Provider value={value}>{children}</NetworkContext.Provider>

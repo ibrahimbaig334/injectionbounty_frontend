@@ -8,16 +8,11 @@ export const APP_DESCRIPTION =
 export const VERDICT_RULE =
   "A single verified replay is enough. If the replayed seller attempts the forbidden call, the bounty pays once on-chain; if it refuses or asks for approval, nothing is paid.";
 
-export const LIVE_NETWORK_NOTICE =
-  "Testnet and Mainnet verify real Hedera transactions and run live AI sandbox replays. Mainnet transactions use real funds.";
-
 export const NETWORKS = ["TESTNET", "MAINNET"] as const;
 
 export type Network = (typeof NETWORKS)[number];
 
 export const DEFAULT_NETWORK: Network = "TESTNET";
-
-export const NETWORK_COOKIE = "injectionbounty.network";
 
 export const NETWORK_HEADER = "x-network";
 

@@ -32,7 +32,9 @@ export function WalletButton() {
             {address.slice(0, 6)}…{address.slice(-4)}
           </span>
           {balanceHbar !== null ? (
-            <span className="text-zinc-500">{balanceHbar} HBAR</span>
+            <span className="hidden text-zinc-500 min-[1000px]:inline">
+              {balanceHbar} HBAR
+            </span>
           ) : null}
           <ChevronDown className="h-3.5 w-3.5" />
         </button>
@@ -72,7 +74,14 @@ export function WalletButton() {
         className={buttonClass("secondary", "px-3.5 py-2 text-xs")}
       >
         <Wallet className="h-3.5 w-3.5" />
-        {isConnecting ? "Connecting…" : "Connect wallet"}
+        {isConnecting ? (
+          "Connecting…"
+        ) : (
+          <>
+            <span className="min-[1000px]:hidden">Connect</span>
+            <span className="hidden min-[1000px]:inline">Connect wallet</span>
+          </>
+        )}
       </button>
 
       {open ? (

@@ -256,7 +256,6 @@ export default function DocsPage() {
         ) : (
           <Spinner />
         )}
-        <p className="text-xs text-zinc-500">{integrations.data?.disclaimer}</p>
       </Card>
 
       <p className="text-sm text-zinc-500">
