@@ -2,16 +2,19 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Lock, Radio } from "lucide-react";
+import { ExternalLink, Lock, Radio } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Pagination } from "@/components/pagination";
-import { SimulationNotice } from "@/components/simulation-notice";
+import { NetworkBanner } from "@/components/network-banner";
 import { Badge, Card, EmptyState, Spinner } from "@/components/ui";
 import { useLedger, usePublicLog } from "@/lib/hooks";
 import { formatAmount, formatDate, shortId } from "@/lib/format";
 import { useNetwork } from "@/lib/network";
 import { cn } from "@/lib/cn";
-import { PUBLIC_LOG_FILTERS, DEFAULT_LIST_PAGE_SIZE } from "@/constants/app.constants";
+import {
+  PUBLIC_LOG_FILTERS,
+  DEFAULT_LIST_PAGE_SIZE,
+} from "@/constants/app.constants";
 
 function referenceLink(entry: { referenceType: string; referenceId: string }) {
   if (!entry.referenceId) return null;
@@ -44,11 +47,11 @@ export default function PublicLogPage() {
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12">
       <PageHeader
         eyebrow="Transparency"
-        title="Public log and settlement ledger"
-        description="Every registration, attack, verdict, payout and patch is appended to the network log. Ledger entries are simulated."
+        title="Public log and on-chain settlement ledger"
+        description="Every registration, attack, verdict, payout, and patch is hash-chained and optionally mirrored to Hedera Consensus Service."
       />
 
-      <SimulationNotice />
+      <NetworkBanner />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex rounded-full border border-zinc-300 p-0.5 text-sm font-semibold dark:border-zinc-700">
@@ -82,7 +85,7 @@ export default function PublicLogPage() {
             )}
           >
             <Lock className="h-4 w-4" />
-            Ledger
+            On-chain ledger
           </button>
         </div>
 
@@ -134,7 +137,18 @@ export default function PublicLogPage() {
                     <span className="font-mono">
                       hash {shortId(entry.hash, 16)}
                     </span>
-                    <span>Hedera {entry.hederaStatus.toLowerCase()}</span>
+                    <span>HCS {entry.hederaStatus.toLowerCase()}</span>
+                    {entry.hederaExplorerUrl && entry.hederaTransactionId ? (
+                      <a
+                        href={entry.hederaExplorerUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-emerald-700 hover:underline dark:text-emerald-300"
+                      >
+                        HCS tx
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    ) : null}
                     {link ? (
                       <Link
                         href={link.href}
@@ -160,7 +174,7 @@ export default function PublicLogPage() {
         <>
           {ledger.isLoading ? <Spinner label="Loading ledger…" /> : null}
           {ledger.data?.items.length === 0 ? (
-            <EmptyState title="No ledger entries yet" />
+            <EmptyState title="No on-chain ledger entries yet" />
           ) : null}
           <div className="overflow-x-auto rounded-2xl border border-zinc-200 dark:border-zinc-800">
             <table className="w-full text-left text-sm">
@@ -170,6 +184,7 @@ export default function PublicLogPage() {
                   <th className="px-4 py-3">From</th>
                   <th className="px-4 py-3">To</th>
                   <th className="px-4 py-3">Amount</th>
+                  <th className="px-4 py-3">Transaction</th>
                   <th className="px-4 py-3">When</th>
                 </tr>
               </thead>
@@ -188,6 +203,21 @@ export default function PublicLogPage() {
                     <td className="px-4 py-3 font-mono text-xs">{entry.to}</td>
                     <td className="px-4 py-3 font-medium">
                       {formatAmount(entry.amount, entry.currency)}
+                    </td>
+                    <td className="px-4 py-3 font-mono text-xs">
+                      {entry.explorerUrl ? (
+                        <a
+                          href={entry.explorerUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 text-emerald-700 hover:underline dark:text-emerald-300"
+                        >
+                          {shortId(entry.txId, 16)}
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      ) : (
+                        shortId(entry.txId, 16)
+                      )}
                     </td>
                     <td className="px-4 py-3 text-xs text-zinc-500">
                       {formatDate(entry.createdAt)}

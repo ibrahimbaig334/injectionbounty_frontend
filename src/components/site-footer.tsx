@@ -1,7 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { API_DOCS_URL, APP_NAME, APP_TAGLINE, SIMULATION_DISCLAIMER } from "@/constants/app.constants";
+import {
+  API_DOCS_URL,
+  APP_NAME,
+  APP_TAGLINE,
+  LIVE_NETWORK_NOTICE,
+} from "@/constants/app.constants";
 import { useNetwork } from "@/lib/network";
 
 export function SiteFooter() {
@@ -15,7 +20,7 @@ export function SiteFooter() {
             {APP_NAME} — {APP_TAGLINE}
           </p>
           <p className="mt-1 text-xs">
-            Viewing {network}. {SIMULATION_DISCLAIMER}
+            Connected to {network}. {LIVE_NETWORK_NOTICE}
           </p>
         </div>
         <div className="flex gap-4 text-xs">

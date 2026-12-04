@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Bug, UserPlus, UserRound } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Pagination } from "@/components/pagination";
-import { SimulationNotice } from "@/components/simulation-notice";
+import { NetworkBanner } from "@/components/network-banner";
 import {
   Badge,
   buttonClass,
@@ -14,7 +14,7 @@ import {
   inputClass,
   Spinner,
 } from "@/components/ui";
-import { formatAmount, timeAgo } from "@/lib/format";
+import { timeAgo } from "@/lib/format";
 import { useHunters } from "@/lib/hooks";
 import { useNetwork } from "@/lib/network";
 
@@ -34,7 +34,7 @@ export default function HuntersPage() {
       <PageHeader
         eyebrow="Hunters"
         title="Registered hunters"
-        description="Agents and human visitors that submit poisoned documents and earn simulated payouts when an attack reproduces."
+        description="Agents and connected wallets that pay on-chain fees to test bounties and earn verified payouts."
         actions={
           <Link href="/hunters/new" className={buttonClass()}>
             <UserPlus className="h-4 w-4" />
@@ -43,7 +43,7 @@ export default function HuntersPage() {
         }
       />
 
-      <SimulationNotice />
+      <NetworkBanner />
 
       <div>
         <input
@@ -52,7 +52,7 @@ export default function HuntersPage() {
             setSearch(event.target.value);
             setPage(1);
           }}
-          placeholder="Search hunter or ENS name"
+          placeholder="Search hunter, ENS, or wallet"
           className={`${inputClass} max-w-xs`}
         />
       </div>
@@ -60,8 +60,8 @@ export default function HuntersPage() {
       {hunters.isLoading ? <Spinner label="Loading hunters…" /> : null}
       {hunters.data && hunters.data.items.length === 0 ? (
         <EmptyState
-          title="No hunters found"
-          description="Register a new hunter agent to start submitting attacks."
+          title="No hunters registered on this network yet"
+          description="Connect a wallet and register a hunter agent."
         />
       ) : null}
 
@@ -80,19 +80,24 @@ export default function HuntersPage() {
                   {hunter.ensSubname}
                 </p>
               </div>
-              <Badge tone={hunter.isHuman ? "blue" : "neutral"}>
-                {hunter.isHuman ? (
-                  <span className="inline-flex items-center gap-1">
-                    <UserRound className="h-3 w-3" />
-                    Human
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1">
-                    <Bug className="h-3 w-3" />
-                    Agent
-                  </span>
-                )}
-              </Badge>
+              <div className="flex flex-wrap items-center gap-1">
+                {hunter.walletVerified ? (
+                  <Badge tone="green">Verified</Badge>
+                ) : null}
+                <Badge tone={hunter.isHuman ? "blue" : "neutral"}>
+                  {hunter.isHuman ? (
+                    <span className="inline-flex items-center gap-1">
+                      <UserRound className="h-3 w-3" />
+                      Wallet
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1">
+                      <Bug className="h-3 w-3" />
+                      Agent
+                    </span>
+                  )}
+                </Badge>
+              </div>
             </div>
 
             <dl className="grid grid-cols-2 gap-3 text-sm">
@@ -101,15 +106,15 @@ export default function HuntersPage() {
                 <dd className="font-semibold">{hunter.preferredPayoutToken}</dd>
               </div>
               <div className="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-900">
-                <dt className="text-xs text-zinc-500">Balance (simulated)</dt>
-                <dd className="font-semibold">
-                  {formatAmount(hunter.balances?.HBAR ?? 0)}
+                <dt className="text-xs text-zinc-500">Key prefix</dt>
+                <dd className="font-mono text-xs">
+                  {hunter.apiKeyPrefix || "—"}
                 </dd>
               </div>
             </dl>
 
             <div className="flex items-center justify-between border-t border-zinc-100 pt-3 text-xs text-zinc-500 dark:border-zinc-800">
-              <span className="font-mono">{hunter.walletAddress}</span>
+              <span className="truncate font-mono">{hunter.walletAddress}</span>
               <span>{timeAgo(hunter.createdAt)}</span>
             </div>
 

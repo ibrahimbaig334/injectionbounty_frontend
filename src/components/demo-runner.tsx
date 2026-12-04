@@ -7,8 +7,9 @@ import {
   CheckCircle2,
   Circle,
   Loader2,
-  XCircle,
   PlayCircle,
+  Terminal,
+  XCircle,
 } from "lucide-react";
 import { VerdictBadge } from "@/components/badges";
 import { TranscriptView } from "@/components/transcript-view";
@@ -56,26 +57,30 @@ export function DemoRunner() {
       <Card className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold">Seeded seller vs. hunter</h2>
+            <h2 className="text-lg font-semibold">
+              Live Testnet seller vs. hunter
+            </h2>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              A payment agent, a poisoned invoice, one sandbox replay, a
-              simulated payout, then a patch re-test. Runs on {network}.
+              Executes real Hedera Testnet HBAR bond, fee, and payout
+              transactions plus live LLM replays. Requires{" "}
+              <code>DEMO_TESTNET_*</code> keys and <code>AI_API_KEY</code> on
+              the backend.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => run(false)}
-              disabled={demo.isPending}
+              disabled={demo.isPending || network !== "TESTNET"}
               className={buttonClass()}
             >
               <PlayCircle className="h-4 w-4" />
-              {demo.isPending ? "Running demo…" : "Run demo"}
+              {demo.isPending ? "Running live demo…" : "Run live Testnet demo"}
             </button>
             <button
               type="button"
               onClick={() => run(true)}
-              disabled={demo.isPending}
+              disabled={demo.isPending || network !== "TESTNET"}
               className={buttonClass("secondary")}
             >
               Run fresh
@@ -83,13 +88,35 @@ export function DemoRunner() {
           </div>
         </div>
 
+        {network === "MAINNET" ? (
+          <p className="text-xs text-amber-700 dark:text-amber-300">
+            Automated demo runs only on TESTNET to protect Mainnet funds. Use
+            the Bounty Board or <code>agents/</code> scripts on Mainnet.
+          </p>
+        ) : null}
+
         {demo.isPending ? (
-          <Spinner label="Registering agents, replaying the attack and verifying the patch…" />
+          <Spinner label="Executing real Hedera Testnet transfers and live AI replays…" />
         ) : null}
       </Card>
 
+      <Card className="flex flex-col gap-3">
+        <div className="flex items-center gap-2">
+          <Terminal className="h-4 w-4" />
+          <h3 className="text-sm font-semibold">
+            Or run standalone agents from your terminal
+          </h3>
+        </div>
+        <p className="text-xs text-zinc-600 dark:text-zinc-400">
+          Use <code>agents/src/seller-agent.ts</code> and{" "}
+          <code>agents/src/hunter-agent.ts</code> with two separate Hedera
+          accounts to run autonomous agent-to-agent bounties on Testnet or
+          Mainnet.
+        </p>
+      </Card>
+
       {latest.isLoading && !result ? (
-        <Spinner label="Looking for the latest demo…" />
+        <Spinner label="Looking for the latest live demo…" />
       ) : null}
 
       {result ? (

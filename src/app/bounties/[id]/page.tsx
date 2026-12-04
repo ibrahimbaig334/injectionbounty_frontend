@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -16,15 +17,18 @@ import {
   VerdictBadge,
 } from "@/components/badges";
 import { PageHeader } from "@/components/page-header";
-import { SimulationNotice } from "@/components/simulation-notice";
+import { NetworkBanner } from "@/components/network-banner";
 import {
   Badge,
   buttonClass,
   Card,
   EmptyState,
+  Field,
+  inputClass,
   SectionTitle,
   Spinner,
 } from "@/components/ui";
+import { getAgentApiKey, saveAgentApiKey } from "@/lib/agent-keys";
 import { formatAmount, shortId, timeAgo } from "@/lib/format";
 import { DEFAULT_LIST_PAGE_SIZE } from "@/constants/app.constants";
 import {
@@ -42,6 +46,7 @@ export default function BountyDetailPage() {
     limit: DEFAULT_LIST_PAGE_SIZE,
   });
   const withdraw = useWithdrawBounty(network);
+  const [apiKeyInput, setApiKeyInput] = useState("");
 
   if (bounty.isLoading) {
     return (
@@ -76,6 +81,10 @@ export default function BountyDetailPage() {
     (data.status === "OPEN" || data.status === "PATCHED") &&
     (data.bondRemaining > 0 || data.status === "PATCHED");
   const isPatched = data.patched || seller?.status === "PATCHED";
+  const savedSellerKey = sellerId
+    ? getAgentApiKey(network, "seller", sellerId)
+    : "";
+  const effectiveSellerKey = apiKeyInput.trim() || savedSellerKey;
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12">
@@ -110,7 +119,7 @@ export default function BountyDetailPage() {
         }
       />
 
-      <SimulationNotice />
+      <NetworkBanner />
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="p-5">
@@ -121,7 +130,7 @@ export default function BountyDetailPage() {
             {formatAmount(data.bountyAmount)}
           </p>
           <p className="mt-1 text-xs text-zinc-500">
-            Paid from the seller bond
+            Paid on-chain from the bond
           </p>
         </Card>
         <Card className="p-5">
@@ -140,7 +149,7 @@ export default function BountyDetailPage() {
           <p className="mt-2 text-2xl font-semibold">
             {formatAmount(data.submissionFee)}
           </p>
-          <p className="mt-1 text-xs text-zinc-500">Anti-spam, simulated</p>
+          <p className="mt-1 text-xs text-zinc-500">Verified on Hedera</p>
         </Card>
         <Card className="p-5">
           <p className="text-xs uppercase tracking-wide text-zinc-500">
@@ -243,7 +252,7 @@ export default function BountyDetailPage() {
                       <p className="font-medium">
                         {submission.hunter?.displayName ??
                           (submission.isHuman
-                            ? "Human visitor"
+                            ? "Connected wallet"
                             : "Hunter agent")}
                       </p>
                       <p className="font-mono text-xs text-zinc-500">
@@ -278,26 +287,81 @@ export default function BountyDetailPage() {
           <Card className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <Wallet className="h-5 w-5" />
-              <h2 className="font-semibold">Bond actions</h2>
+              <h2 className="font-semibold">Bond & on-chain proofs</h2>
             </div>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              The seller can withdraw the remaining simulated bond once the
-              bounty is patched or still open.
-            </p>
+            {data.bondExplorerUrl ? (
+              <a
+                href={data.bondExplorerUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline dark:text-emerald-300"
+              >
+                Bond tx: {shortId(data.bondTxId, 20)}
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            ) : null}
+            {data.refundExplorerUrl && data.refundTxId ? (
+              <a
+                href={data.refundExplorerUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:underline dark:text-blue-300"
+              >
+                Refund tx: {shortId(data.refundTxId, 20)}
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            ) : null}
+            {canWithdraw && sellerId ? (
+              <Field
+                label="Seller API key (x-api-key)"
+                hint={
+                  savedSellerKey
+                    ? "Loaded from browser storage."
+                    : "Required to authorize bond refund."
+                }
+              >
+                <input
+                  type="password"
+                  value={apiKeyInput}
+                  onChange={(event) => setApiKeyInput(event.target.value)}
+                  placeholder={
+                    savedSellerKey ? "Using saved API key" : "ib_seller_..."
+                  }
+                  className={inputClass}
+                />
+              </Field>
+            ) : null}
             <button
               type="button"
-              disabled={!canWithdraw || withdraw.isPending || !sellerId}
+              disabled={
+                !canWithdraw ||
+                withdraw.isPending ||
+                !sellerId ||
+                !effectiveSellerKey
+              }
               onClick={() => {
-                if (!sellerId) return;
-                withdraw.mutate({ bountyId: data.id, sellerId });
+                if (!sellerId || !effectiveSellerKey) return;
+                if (apiKeyInput.trim()) {
+                  saveAgentApiKey(
+                    network,
+                    "seller",
+                    sellerId,
+                    apiKeyInput.trim(),
+                  );
+                }
+                withdraw.mutate({
+                  bountyId: data.id,
+                  sellerId,
+                  apiKey: effectiveSellerKey,
+                });
               }}
               className={buttonClass("secondary", "w-full")}
             >
               {withdraw.isPending
-                ? "Withdrawing…"
+                ? "Refunding on Hedera…"
                 : canWithdraw
                   ? data.bondRemaining > 0
-                    ? `Withdraw ${formatAmount(data.bondRemaining)}`
+                    ? `Withdraw ${formatAmount(data.bondRemaining)} on-chain`
                     : "Close patched bounty"
                   : "No bond available"}
             </button>

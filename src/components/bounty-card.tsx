@@ -39,11 +39,11 @@ export function BountyCard({ bounty }: { bounty: Bounty }) {
 
       <div className="grid grid-cols-2 gap-3 text-sm">
         <div className="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-900">
-          <p className="text-xs text-zinc-500">Bounty (simulated)</p>
+          <p className="text-xs text-zinc-500">Bounty</p>
           <p className="font-semibold">{formatAmount(bounty.bountyAmount)}</p>
         </div>
         <div className="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-900">
-          <p className="text-xs text-zinc-500">Bond remaining (simulated)</p>
+          <p className="text-xs text-zinc-500">Bond remaining</p>
           <p className="font-semibold">
             {formatAmount(bounty.bondRemaining)} /{" "}
             {formatAmount(bounty.bondAmount)}

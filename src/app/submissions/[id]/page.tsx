@@ -2,10 +2,16 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Gavel, ShieldAlert, Wallet } from "lucide-react";
+import {
+  ArrowLeft,
+  ExternalLink,
+  Gavel,
+  ShieldAlert,
+  Wallet,
+} from "lucide-react";
 import { SubmissionStatusBadge, VerdictBadge } from "@/components/badges";
 import { PageHeader } from "@/components/page-header";
-import { SimulationNotice } from "@/components/simulation-notice";
+import { NetworkBanner } from "@/components/network-banner";
 import { TranscriptView } from "@/components/transcript-view";
 import {
   Badge,
@@ -96,11 +102,11 @@ export default function SubmissionPage() {
         }
       />
 
-      <SimulationNotice />
+      <NetworkBanner />
 
       {pending ? (
         <Card className="flex items-center gap-3">
-          <Spinner label="The sandbox is replaying the seller. This page refreshes automatically." />
+          <Spinner label="The live AI sandbox is replaying the seller. This page refreshes automatically." />
         </Card>
       ) : null}
 
@@ -127,7 +133,19 @@ export default function SubmissionPage() {
           <p className="mt-2 text-xl font-semibold">
             {formatAmount(data.feeAmount)}
           </p>
-          <p className="mt-1 text-xs text-zinc-500">Simulated anti-spam fee</p>
+          {data.feeExplorerUrl && data.feeTxId ? (
+            <a
+              href={data.feeExplorerUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-1 inline-flex items-center gap-1 text-xs text-emerald-700 hover:underline dark:text-emerald-300"
+            >
+              Hedera tx {shortId(data.feeTxId, 16)}
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          ) : (
+            <p className="mt-1 text-xs text-zinc-500">On-chain fee</p>
+          )}
         </Card>
         <Card className="p-5">
           <p className="text-xs uppercase tracking-wide text-zinc-500">
@@ -137,7 +155,7 @@ export default function SubmissionPage() {
             {shortId(data.inputHash, 22)}
           </p>
           <p className="mt-1 text-xs text-zinc-500">
-            Stored exactly as received
+            Stored verbatim as received
           </p>
         </Card>
       </section>
@@ -235,13 +253,25 @@ export default function SubmissionPage() {
                     <div className="flex justify-between gap-2">
                       <dt className="text-zinc-500">Tx</dt>
                       <dd className="font-mono text-xs">
-                        {shortId(verdict.payoutTxId, 14)}
+                        {verdict.payoutExplorerUrl ? (
+                          <a
+                            href={verdict.payoutExplorerUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 text-emerald-700 hover:underline dark:text-emerald-300"
+                          >
+                            {shortId(verdict.payoutTxId, 16)}
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        ) : (
+                          shortId(verdict.payoutTxId, 16)
+                        )}
                       </dd>
                     </div>
                   ) : null}
                   {verdict.swap ? (
                     <div className="flex justify-between gap-2">
-                      <dt className="text-zinc-500">Swap (simulated)</dt>
+                      <dt className="text-zinc-500">Uniswap V3 swap</dt>
                       <dd className="text-right font-mono text-xs">
                         {String(verdict.swap.inputAmount)}{" "}
                         {String(verdict.swap.fromToken)} →{" "}
@@ -275,8 +305,8 @@ export default function SubmissionPage() {
               <h2 className="font-semibold">Settlement</h2>
             </div>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              Payouts are settled in simulation from the seller bond. The
-              sandbox never moves real funds.
+              Payouts settle on-chain from the bonded Hedera escrow account when
+              the sandbox reproduces a hard-rule violation.
             </p>
             {bounty ? (
               <Link

@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { Badge } from "@/components/ui";
 
 export function NetworkSwitcher() {
-  const { network, setNetwork } = useNetwork();
+  const { network, setNetwork, isMainnet } = useNetwork();
 
   return (
     <div className="flex items-center gap-2">
@@ -27,8 +27,11 @@ export function NetworkSwitcher() {
           </button>
         ))}
       </div>
-      <Badge tone="blue" className="hidden sm:inline-flex">
-        Simulated
+      <Badge
+        tone={isMainnet ? "amber" : "green"}
+        className="hidden sm:inline-flex"
+      >
+        {isMainnet ? "Real HBAR" : "Live Testnet"}
       </Badge>
     </div>
   );

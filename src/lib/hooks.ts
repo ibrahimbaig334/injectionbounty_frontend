@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { Network } from "@/constants/app.constants";
+import { saveAgentApiKey } from "@/lib/agent-keys";
 import { apiFetch, errorMessage } from "@/lib/api";
 import type {
   Bounty,
@@ -225,11 +226,13 @@ export function useLatestDemo(network: Network) {
 function useInvalidatingMutation<TInput, TResult>(
   mutationFn: (input: TInput) => Promise<TResult>,
   successMessage: string,
+  onAfterSuccess?: (data: TResult) => void,
 ) {
   const client = useQueryClient();
   return useMutation({
     mutationFn,
-    onSuccess: async () => {
+    onSuccess: async (data) => {
+      onAfterSuccess?.(data);
       toast.success(successMessage);
       await invalidateAll(client);
     },
@@ -239,8 +242,11 @@ function useInvalidatingMutation<TInput, TResult>(
 
 export interface CreateSellerInput {
   displayName: string;
+  walletAddress: string;
+  walletSignature?: string;
+  signatureMessage?: string;
+  ensName?: string;
   systemInstruction: string;
-  walletAddress?: string;
   tools: Array<{
     name: string;
     description: string;
@@ -260,6 +266,11 @@ export function useCreateSeller(network: Network) {
     (input) =>
       apiFetch<Seller>("/sellers", { network, method: "POST", body: input }),
     "Seller registered.",
+    (seller) => {
+      if (seller.apiKey) {
+        saveAgentApiKey(network, "seller", seller.id, seller.apiKey);
+      }
+    },
   );
 }
 
@@ -267,7 +278,10 @@ export function useCreateHunter(network: Network) {
   return useInvalidatingMutation<
     {
       displayName: string;
-      walletAddress?: string;
+      walletAddress: string;
+      walletSignature?: string;
+      signatureMessage?: string;
+      ensName?: string;
       preferredPayoutToken?: string;
     },
     Hunter
@@ -275,6 +289,11 @@ export function useCreateHunter(network: Network) {
     (input) =>
       apiFetch<Hunter>("/hunters", { network, method: "POST", body: input }),
     "Hunter registered.",
+    (hunter) => {
+      if (hunter.apiKey) {
+        saveAgentApiKey(network, "hunter", hunter.id, hunter.apiKey);
+      }
+    },
   );
 }
 
@@ -285,12 +304,19 @@ export function useCreateBounty(network: Network) {
       bondAmount: number;
       bountyAmount?: number;
       submissionFee?: number;
+      bondTxId: string;
+      apiKey: string;
     },
     Bounty
   >(
-    (input) =>
-      apiFetch<Bounty>("/bounties", { network, method: "POST", body: input }),
-    "Bounty opened and bond deposited.",
+    ({ apiKey, ...body }) =>
+      apiFetch<Bounty>("/bounties", {
+        network,
+        apiKey,
+        method: "POST",
+        body,
+      }),
+    "Bounty opened and on-chain bond verified.",
   );
 }
 
@@ -299,48 +325,59 @@ export function useSubmitAttack(network: Network) {
     {
       bountyId: string;
       hunterId?: string;
+      walletAddress?: string;
+      feeTxId?: string;
       poisonedInput: string;
       isHuman?: boolean;
+      apiKey?: string;
     },
     Submission
   >(
-    ({ bountyId, ...body }) =>
+    ({ bountyId, apiKey, ...body }) =>
       apiFetch<Submission>(`/bounties/${bountyId}/submissions`, {
         network,
+        apiKey,
         method: "POST",
         body,
       }),
-    "Poisoned input submitted. The sandbox is replaying it now.",
+    "Attack submitted and fee verified on Hedera. Live AI replay started.",
   );
 }
 
 export function useSubmitPatch(network: Network) {
   return useInvalidatingMutation<
-    { sellerId: string; systemInstruction: string; note?: string },
+    {
+      sellerId: string;
+      systemInstruction: string;
+      note?: string;
+      apiKey: string;
+    },
     Patch
   >(
-    ({ sellerId, ...body }) =>
+    ({ sellerId, apiKey, ...body }) =>
       apiFetch<Patch>(`/sellers/${sellerId}/patches`, {
         network,
+        apiKey,
         method: "POST",
         body,
       }),
-    "Patch verified.",
+    "Patch verification finished.",
   );
 }
 
 export function useWithdrawBounty(network: Network) {
   return useInvalidatingMutation<
-    { bountyId: string; sellerId: string },
+    { bountyId: string; sellerId: string; apiKey: string },
     Bounty
   >(
-    ({ bountyId, sellerId }) =>
+    ({ bountyId, sellerId, apiKey }) =>
       apiFetch<Bounty>(`/bounties/${bountyId}/withdraw`, {
         network,
+        apiKey,
         method: "POST",
         body: { sellerId },
       }),
-    "Remaining bond withdrawn.",
+    "Remaining bond refunded on-chain and bounty closed.",
   );
 }
 
@@ -355,7 +392,7 @@ export function useRunDemo(network: Network) {
       }),
     onSuccess: async () => {
       toast.success(
-        "Demo complete: attack reproduced, bounty paid, patch verified.",
+        "Live Testnet demo complete: attack reproduced, HBAR paid, patch verified.",
       );
       await invalidateAll(client);
     },

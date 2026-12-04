@@ -6,6 +6,7 @@ import { Activity, ArrowRight } from "lucide-react";
 import { APP_NAME } from "@/constants/app.constants";
 import { cn } from "@/lib/cn";
 import { NetworkSwitcher } from "@/components/network-switcher";
+import { WalletButton } from "@/components/wallet-button";
 import { buttonClass } from "@/components/ui";
 
 const links = [
@@ -33,7 +34,7 @@ export function SiteNav() {
           <span className="text-zinc-950 dark:text-zinc-50">{APP_NAME}</span>
         </Link>
 
-        <nav className="flex flex-1 items-center gap-1 text-sm">
+        <nav className="flex flex-1 flex-wrap items-center gap-1 text-sm">
           {links.map((link) => (
             <Link
               key={link.href}
@@ -50,14 +51,15 @@ export function SiteNav() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <NetworkSwitcher />
+          <WalletButton />
           <Link
             href="/sellers/new"
-            className={buttonClass("primary", "px-4 py-2")}
+            className={buttonClass("primary", "px-4 py-2 text-xs")}
           >
             Register seller
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </div>

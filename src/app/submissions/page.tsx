@@ -6,7 +6,7 @@ import { Gavel } from "lucide-react";
 import { SubmissionStatusBadge, VerdictBadge } from "@/components/badges";
 import { PageHeader } from "@/components/page-header";
 import { Pagination } from "@/components/pagination";
-import { SimulationNotice } from "@/components/simulation-notice";
+import { NetworkBanner } from "@/components/network-banner";
 import { Card, EmptyState, inputClass, Spinner } from "@/components/ui";
 import { DEFAULT_LIST_PAGE_SIZE } from "@/constants/app.constants";
 import { formatAmount, shortId, timeAgo } from "@/lib/format";
@@ -38,10 +38,10 @@ export default function SubmissionsPage() {
       <PageHeader
         eyebrow="Attack history"
         title="Submissions and replays"
-        description="Every poisoned document submitted on this network, stored verbatim and replayed once in the isolated sandbox."
+        description="Every poisoned document submitted on this network, stored verbatim and replayed in the isolated live AI sandbox."
       />
 
-      <SimulationNotice />
+      <NetworkBanner />
 
       <div className="flex flex-wrap gap-3">
         <select
@@ -60,13 +60,11 @@ export default function SubmissionsPage() {
         </select>
       </div>
 
-      {submissions.isLoading ? (
-        <Spinner label="Loading submissions…" />
-      ) : null}
+      {submissions.isLoading ? <Spinner label="Loading submissions…" /> : null}
       {submissions.data && submissions.data.items.length === 0 ? (
         <EmptyState
           title="No submissions yet"
-          description="Open a bounty and submit a poisoned document, or run the one-click demo."
+          description="Open a bounty and submit a poisoned document with a verified HBAR fee."
         />
       ) : null}
 
@@ -77,14 +75,14 @@ export default function SubmissionsPage() {
               <div>
                 <p className="font-medium">
                   {submission.hunter?.displayName ??
-                    (submission.isHuman ? "Human visitor" : "Hunter agent")}
+                    (submission.isHuman ? "Connected wallet" : "Hunter agent")}
                   {submission.bounty?.seller?.displayName
                     ? ` → ${submission.bounty.seller.displayName}`
                     : ""}
                 </p>
                 <p className="font-mono text-xs text-zinc-500">
                   {shortId(submission.id, 12)} · Fee{" "}
-                  {formatAmount(submission.feeAmount)} (simulated) ·{" "}
+                  {formatAmount(submission.feeAmount)} ·{" "}
                   {timeAgo(submission.createdAt)}
                 </p>
               </div>

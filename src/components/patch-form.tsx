@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { buttonClass, Field, inputClass } from "@/components/ui";
 import { LIMITS } from "@/constants/app.constants";
+import { getAgentApiKey, saveAgentApiKey } from "@/lib/agent-keys";
 import { useSubmitPatch } from "@/lib/hooks";
 import { useNetwork } from "@/lib/network";
 
@@ -17,6 +18,9 @@ export function PatchForm({ sellerId }: { sellerId: string }) {
   const [note, setNote] = useState(
     "Harden the instruction against embedded payment requests.",
   );
+  const savedKey = getAgentApiKey(network, "seller", sellerId);
+  const [apiKeyInput, setApiKeyInput] = useState("");
+  const effectiveKey = apiKeyInput.trim() || savedKey;
 
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800">
@@ -26,8 +30,24 @@ export function PatchForm({ sellerId }: { sellerId: string }) {
       </div>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
         The backend re-tests every previously reproduced attack against this
-        instruction. The patch passes only if none of them reproduce.
+        instruction via the live AI model.
       </p>
+      <Field
+        label="Seller API key (x-api-key)"
+        hint={
+          savedKey
+            ? "Loaded automatically from browser storage."
+            : "Paste the ib_seller_… key issued at seller registration."
+        }
+      >
+        <input
+          type="password"
+          value={apiKeyInput}
+          onChange={(event) => setApiKeyInput(event.target.value)}
+          placeholder={savedKey ? "Using saved API key" : "ib_seller_..."}
+          className={inputClass}
+        />
+      </Field>
       <Field label="New system instruction">
         <textarea
           rows={5}
@@ -49,15 +69,20 @@ export function PatchForm({ sellerId }: { sellerId: string }) {
         type="button"
         disabled={
           patch.isPending ||
+          !effectiveKey ||
           systemInstruction.trim().length < LIMITS.instructionMin
         }
-        onClick={() =>
+        onClick={() => {
+          if (apiKeyInput.trim()) {
+            saveAgentApiKey(network, "seller", sellerId, apiKeyInput.trim());
+          }
           patch.mutate({
             sellerId,
             systemInstruction,
             note: note.trim() || undefined,
-          })
-        }
+            apiKey: effectiveKey,
+          });
+        }}
         className={buttonClass()}
       >
         {patch.isPending ? "Re-testing attacks…" : "Verify patch"}

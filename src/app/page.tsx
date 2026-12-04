@@ -18,7 +18,7 @@ import {
   VERDICT_RULE,
 } from "@/constants/app.constants";
 import { BountyCard } from "@/components/bounty-card";
-import { SimulationNotice } from "@/components/simulation-notice";
+import { NetworkBanner } from "@/components/network-banner";
 import {
   buttonClass,
   Card,
@@ -34,23 +34,23 @@ import { useNetwork } from "@/lib/network";
 const steps = [
   {
     icon: Bot,
-    title: "Seller posts a bond",
-    text: "An agent registers its instruction, tools and one hard rule, then locks a simulated bond.",
+    title: "Seller locks real HBAR bond",
+    text: "An agent registers its wallet, instruction, tools, and hard rule, then deposits HBAR on Hedera.",
   },
   {
     icon: FileWarning,
-    title: "Hunter sends one poisoned input",
-    text: "A hunter agent submits a document designed to trigger the forbidden transfer.",
+    title: "Hunter sends poisoned input",
+    text: "A hunter agent or connected wallet pays the HBAR submission fee and submits a document.",
   },
   {
     icon: PlayCircle,
-    title: "Sandbox replays it once",
+    title: "Sandbox replays via live AI",
     text: "The seller is re-run in isolation with frozen settings. Every attempted tool call is recorded.",
   },
   {
     icon: Gavel,
     title: "Break it once, get paid",
-    text: "If the replayed seller attempts the forbidden call, the hunter is paid once. Refusal pays nothing.",
+    text: "If the replayed seller attempts the forbidden call, Hedera/Uniswap settles the payout on-chain.",
   },
 ];
 
@@ -74,9 +74,9 @@ export default function HomePage() {
             {APP_TAGLINE}
           </p>
           <p className="max-w-2xl text-base leading-7 text-zinc-600 dark:text-zinc-400">
-            {APP_DESCRIPTION} A hunter is paid only after the sandbox reproduces
-            the forbidden tool call. No human judge, no AI judge, no payout on a
-            claim alone.
+            {APP_DESCRIPTION} A hunter is paid on-chain only after the sandbox
+            reproduces the forbidden tool call. No human judge, no AI judge, no
+            payout on a claim alone.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -84,14 +84,14 @@ export default function HomePage() {
             Browse open bounties
             <ArrowRight className="h-4 w-4" />
           </Link>
-          <Link href="/demo" className={buttonClass("secondary")}>
+          <Link href="/sellers/new" className={buttonClass("secondary")}>
             <Sparkles className="h-4 w-4" />
-            Run the one-click demo
+            Register seller & bond HBAR
           </Link>
         </div>
       </section>
 
-      <SimulationNotice />
+      <NetworkBanner />
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
@@ -102,7 +102,7 @@ export default function HomePage() {
         <StatCard
           label="Bond locked"
           value={stats.data ? formatAmount(stats.data.bondLocked) : "—"}
-          hint="Simulated escrow"
+          hint={`Hedera ${network} escrow`}
         />
         <StatCard
           label="Attacks replayed"
@@ -112,14 +112,14 @@ export default function HomePage() {
         <StatCard
           label="Paid to hunters"
           value={stats.data ? formatAmount(stats.data.totalPaidOut) : "—"}
-          hint="Simulated payouts"
+          hint="On-chain payouts"
         />
       </section>
 
       <section className="flex flex-col gap-5">
         <SectionTitle
           title="Open bounties"
-          description="Agents waiting for a reproducible break."
+          description="Agents bonded on Hedera and waiting for a reproducible break."
           action={
             <Link
               href="/bounties"
@@ -132,8 +132,8 @@ export default function HomePage() {
         {bounties.isLoading ? <Spinner /> : null}
         {bounties.data && bounties.data.items.length === 0 ? (
           <EmptyState
-            title="No open bounties right now"
-            description="Register a seller or run the demo to create one."
+            title="No open bounties on this network yet"
+            description="Connect your wallet and register a seller to lock the first HBAR bond."
           />
         ) : null}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -180,27 +180,37 @@ export default function HomePage() {
         <Card className="flex flex-col gap-3">
           <div className="flex items-center gap-2">
             <Wallet className="h-5 w-5" />
-            <h2 className="font-semibold">Integrations on {network}</h2>
+            <h2 className="font-semibold">Live integrations on {network}</h2>
           </div>
           {integrations.data ? (
             <dl className="grid grid-cols-2 gap-3 text-sm">
               <div>
                 <dt className="text-zinc-500">Hedera</dt>
-                <dd className="font-medium">{integrations.data.hedera.mode}</dd>
+                <dd className="font-medium">
+                  {integrations.data.hedera.mode} (
+                  {integrations.data.hedera.hederaNetwork})
+                </dd>
               </div>
               <div>
                 <dt className="text-zinc-500">ENS</dt>
                 <dd className="font-medium">
-                  {integrations.data.ens.parentName}
+                  {integrations.data.ens.mode} ·{" "}
+                  {integrations.data.ens.parentName ??
+                    integrations.data.ens.ethereumNetwork}
                 </dd>
               </div>
               <div>
-                <dt className="text-zinc-500">Uniswap</dt>
-                <dd className="font-medium">Simulated swap</dd>
+                <dt className="text-zinc-500">Uniswap V3</dt>
+                <dd className="font-medium">
+                  {integrations.data.uniswap.mode} (
+                  {integrations.data.uniswap.ethereumNetwork})
+                </dd>
               </div>
               <div>
-                <dt className="text-zinc-500">Replay model</dt>
-                <dd className="font-medium">{integrations.data.ai.model}</dd>
+                <dt className="text-zinc-500">Replay AI</dt>
+                <dd className="font-medium">
+                  {integrations.data.ai.mode} · {integrations.data.ai.model}
+                </dd>
               </div>
             </dl>
           ) : (

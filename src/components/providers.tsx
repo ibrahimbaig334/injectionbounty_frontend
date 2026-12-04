@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { Toaster } from "sonner";
 import { type Network } from "@/constants/app.constants";
 import { NetworkProvider } from "@/lib/network";
+import { WalletProvider } from "@/lib/wallet";
 
 export function Providers({
   children,
@@ -29,8 +30,10 @@ export function Providers({
   return (
     <QueryClientProvider client={client}>
       <NetworkProvider initialNetwork={initialNetwork}>
-        {children}
-        <Toaster richColors position="top-right" />
+        <WalletProvider>
+          {children}
+          <Toaster richColors position="top-right" />
+        </WalletProvider>
       </NetworkProvider>
     </QueryClientProvider>
   );

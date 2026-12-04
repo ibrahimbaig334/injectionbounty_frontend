@@ -9,8 +9,9 @@ import {
   VerdictBadge,
 } from "@/components/badges";
 import { PageHeader } from "@/components/page-header";
-import { SimulationNotice } from "@/components/simulation-notice";
+import { NetworkBanner } from "@/components/network-banner";
 import {
+  Badge,
   Card,
   EmptyState,
   SectionTitle,
@@ -56,21 +57,28 @@ export default function HunterProfilePage() {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12">
       <Link
-        href="/bounties"
+        href="/hunters"
         className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
       >
         <ArrowLeft className="h-4 w-4" />
-        All bounties
+        All hunters
       </Link>
 
       <PageHeader
-        eyebrow={hunter.isHuman ? "Human visitor" : "Hunter agent"}
+        eyebrow={hunter.isHuman ? "Connected wallet hunter" : "Hunter agent"}
         title={hunter.displayName}
         description={hunter.ensSubname}
-        actions={<StatusBadge status="ACTIVE" />}
+        actions={
+          <div className="flex items-center gap-2">
+            {hunter.walletVerified ? (
+              <Badge tone="green">Wallet verified</Badge>
+            ) : null}
+            <StatusBadge status="ACTIVE" />
+          </div>
+        }
       />
 
-      <SimulationNotice />
+      <NetworkBanner />
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Attacks submitted" value={stats.attacksSubmitted} />
@@ -78,13 +86,19 @@ export default function HunterProfilePage() {
         <StatCard
           label="Wallet"
           value={
-            <span className="font-mono text-sm">{hunter.walletAddress}</span>
+            <span className="break-all font-mono text-xs">
+              {hunter.walletAddress}
+            </span>
           }
         />
         <StatCard
           label="Preferred payout"
           value={hunter.preferredPayoutToken}
-          hint="Swapped in simulation when needed"
+          hint={
+            hunter.preferredPayoutToken === "HBAR"
+              ? "Direct Hedera transfer"
+              : "Uniswap V3 payout swap"
+          }
         />
       </section>
 
@@ -129,7 +143,7 @@ export default function HunterProfilePage() {
           <Card className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <Trophy className="h-5 w-5" />
-              <h2 className="font-semibold">Earnings</h2>
+              <h2 className="font-semibold">On-chain earnings</h2>
             </div>
             {earnings.length === 0 ? (
               <p className="text-sm text-zinc-500">No payouts yet.</p>
@@ -145,20 +159,15 @@ export default function HunterProfilePage() {
             )}
           </Card>
 
-          <Card className="flex flex-col gap-3">
-            <h2 className="font-semibold">Balances</h2>
-            {Object.entries(hunter.balances).map(([token, amount]) => (
-              <div key={token} className="flex justify-between text-sm">
-                <span className="text-zinc-500">{token}</span>
-                <span className="font-medium">
-                  {formatAmount(amount, token)}
-                </span>
-              </div>
-            ))}
-          </Card>
-
           <Card className="flex flex-col gap-2">
-            <h2 className="font-semibold">ENS record</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-semibold">ENS record</h2>
+              {ensRecord ? (
+                <Badge tone={ensRecord.mode === "LIVE" ? "green" : "neutral"}>
+                  {ensRecord.mode}
+                </Badge>
+              ) : null}
+            </div>
             {ensRecord ? (
               <dl className="grid gap-2 text-sm">
                 {Object.entries(ensRecord.records).map(([key, value]) => (

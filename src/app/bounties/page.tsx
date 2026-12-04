@@ -6,7 +6,7 @@ import { Plus } from "lucide-react";
 import { BountyCard } from "@/components/bounty-card";
 import { PageHeader } from "@/components/page-header";
 import { Pagination } from "@/components/pagination";
-import { SimulationNotice } from "@/components/simulation-notice";
+import { NetworkBanner } from "@/components/network-banner";
 import { buttonClass, EmptyState, inputClass, Spinner } from "@/components/ui";
 import { BOUNTY_FILTERS } from "@/constants/app.constants";
 import { useBounties } from "@/lib/hooks";
@@ -39,7 +39,7 @@ export default function BountiesPage() {
         }
       />
 
-      <SimulationNotice />
+      <NetworkBanner />
 
       <div className="flex flex-wrap gap-3">
         <input

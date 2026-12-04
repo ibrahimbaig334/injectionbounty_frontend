@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, ExternalLink, Plus, ShieldCheck } from "lucide-react";
+import { toast } from "sonner";
 import {
   PatchStatusBadge,
   StatusBadge,
@@ -11,8 +12,9 @@ import {
 } from "@/components/badges";
 import { PageHeader } from "@/components/page-header";
 import { PatchForm } from "@/components/patch-form";
-import { SimulationNotice } from "@/components/simulation-notice";
+import { NetworkBanner } from "@/components/network-banner";
 import {
+  Badge,
   buttonClass,
   Card,
   EmptyState,
@@ -23,20 +25,31 @@ import {
   StatCard,
 } from "@/components/ui";
 import { BOND_CURRENCY, LIMITS } from "@/constants/app.constants";
+import { getAgentApiKey, saveAgentApiKey } from "@/lib/agent-keys";
 import { formatAmount, formatDate, shortId, timeAgo } from "@/lib/format";
-import { useCreateBounty, useSellerProfile } from "@/lib/hooks";
+import {
+  useCreateBounty,
+  useIntegrations,
+  useSellerProfile,
+} from "@/lib/hooks";
 import { useNetwork } from "@/lib/network";
+import { useWallet } from "@/lib/wallet";
 
 export default function SellerProfilePage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const { network } = useNetwork();
+  const wallet = useWallet();
+  const integrations = useIntegrations(network);
   const profile = useSellerProfile(network, params.id);
   const createBounty = useCreateBounty(network);
   const [showNewBounty, setShowNewBounty] = useState(false);
   const [bondAmount, setBondAmount] = useState(5);
   const [bountyAmount, setBountyAmount] = useState(2.5);
   const [submissionFee, setSubmissionFee] = useState(0.1);
+  const [manualBondTxId, setManualBondTxId] = useState("");
+  const [sendingBond, setSendingBond] = useState(false);
+  const [apiKeyInput, setApiKeyInput] = useState("");
 
   if (profile.isLoading) {
     return (
@@ -72,6 +85,46 @@ export default function SellerProfilePage() {
   const reproduced = submissions.filter(
     (submission) => submission.status === "REPRODUCED",
   );
+  const savedKey = getAgentApiKey(network, "seller", seller.id);
+  const effectiveKey = apiKeyInput.trim() || savedKey;
+
+  const openBounty = async () => {
+    try {
+      if (!effectiveKey) {
+        toast.error("Provide the seller x-api-key first.");
+        return;
+      }
+      let bondTxId = manualBondTxId.trim();
+      if (!bondTxId) {
+        const escrow = integrations.data?.hedera.escrowEvmAddress;
+        if (!wallet.address || !escrow) {
+          toast.error("Connect your wallet or paste a verified bondTxId.");
+          return;
+        }
+        setSendingBond(true);
+        try {
+          bondTxId = await wallet.sendHbar(network, escrow, bondAmount);
+        } finally {
+          setSendingBond(false);
+        }
+      }
+      if (apiKeyInput.trim()) {
+        saveAgentApiKey(network, "seller", seller.id, apiKeyInput.trim());
+      }
+      const created = await createBounty.mutateAsync({
+        sellerId: seller.id,
+        bondAmount,
+        bountyAmount,
+        submissionFee,
+        bondTxId,
+        apiKey: effectiveKey,
+      });
+      setShowNewBounty(false);
+      router.push(`/bounties/${created.id}`);
+    } catch {
+      // Wallet / mutation hook already shows toast.
+    }
+  };
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-12">
@@ -87,10 +140,17 @@ export default function SellerProfilePage() {
         eyebrow="Seller agent"
         title={seller.displayName}
         description={seller.ensSubname}
-        actions={<StatusBadge status={seller.status} />}
+        actions={
+          <div className="flex items-center gap-2">
+            {seller.walletVerified ? (
+              <Badge tone="green">Wallet verified</Badge>
+            ) : null}
+            <StatusBadge status={seller.status} />
+          </div>
+        }
       />
 
-      <SimulationNotice />
+      <NetworkBanner />
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
@@ -177,7 +237,14 @@ export default function SellerProfilePage() {
           </Card>
 
           <Card className="flex flex-col gap-3">
-            <h2 className="font-semibold">ENS records</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-semibold">ENS records</h2>
+              {ensRecord ? (
+                <Badge tone={ensRecord.mode === "LIVE" ? "green" : "neutral"}>
+                  {ensRecord.mode}
+                </Badge>
+              ) : null}
+            </div>
             {ensRecord ? (
               <dl className="grid gap-2 text-sm">
                 {Object.entries(ensRecord.records).map(([key, value]) => (
@@ -212,6 +279,24 @@ export default function SellerProfilePage() {
             />
             {showNewBounty ? (
               <Card className="flex flex-col gap-4">
+                <Field
+                  label="Seller API key (x-api-key)"
+                  hint={
+                    savedKey
+                      ? "Loaded from browser storage."
+                      : "Paste the ib_seller_… key."
+                  }
+                >
+                  <input
+                    type="password"
+                    value={apiKeyInput}
+                    onChange={(event) => setApiKeyInput(event.target.value)}
+                    placeholder={
+                      savedKey ? "Using saved API key" : "ib_seller_..."
+                    }
+                    className={inputClass}
+                  />
+                </Field>
                 <div className="grid gap-3 sm:grid-cols-3">
                   <Field label={`Bond (${BOND_CURRENCY})`}>
                     <input
@@ -253,33 +338,32 @@ export default function SellerProfilePage() {
                     />
                   </Field>
                 </div>
+                <Field label="Bond tx ID / hash (optional)">
+                  <input
+                    value={manualBondTxId}
+                    onChange={(event) => setManualBondTxId(event.target.value)}
+                    placeholder="Auto-send via wallet, or paste 0.0.x@sec.nano / 0x..."
+                    className={inputClass}
+                  />
+                </Field>
                 <button
                   type="button"
                   disabled={
+                    sendingBond ||
                     createBounty.isPending ||
+                    !effectiveKey ||
                     bondAmount < LIMITS.bondMin ||
                     bountyAmount <= 0 ||
                     bountyAmount > bondAmount
                   }
-                  onClick={async () => {
-                    try {
-                      const created = await createBounty.mutateAsync({
-                        sellerId: seller.id,
-                        bondAmount,
-                        bountyAmount,
-                        submissionFee,
-                      });
-                      setShowNewBounty(false);
-                      router.push(`/bounties/${created.id}`);
-                    } catch {
-                      // Mutation hook surfaces the API error in a toast.
-                    }
-                  }}
+                  onClick={() => void openBounty()}
                   className={buttonClass()}
                 >
-                  {createBounty.isPending
-                    ? "Depositing bond…"
-                    : "Deposit simulated bond and open bounty"}
+                  {sendingBond
+                    ? `Sending ${bondAmount} HBAR…`
+                    : createBounty.isPending
+                      ? "Verifying on Hedera…"
+                      : `Deposit ${bondAmount} HBAR & open bounty`}
                 </button>
               </Card>
             ) : null}
@@ -371,7 +455,10 @@ export default function SellerProfilePage() {
                   className="rounded-xl bg-zinc-50 p-3 text-sm dark:bg-zinc-900"
                 >
                   <p className="font-medium">
-                    {formatAmount(record.tokenAmount, record.token ?? undefined)}
+                    {formatAmount(
+                      record.tokenAmount,
+                      record.token ?? undefined,
+                    )}
                   </p>
                   <p className="text-xs text-zinc-500">
                     {shortId(record.submissionId, 12)} ·{" "}

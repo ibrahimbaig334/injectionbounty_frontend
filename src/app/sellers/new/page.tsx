@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Wallet } from "lucide-react";
+import { toast } from "sonner";
 import { PageHeader } from "@/components/page-header";
-import { SimulationNotice } from "@/components/simulation-notice";
+import { NetworkBanner } from "@/components/network-banner";
 import { buttonClass, Card, Field, inputClass } from "@/components/ui";
 import {
   BOND_CURRENCY,
@@ -15,8 +16,11 @@ import {
   DEFAULT_PAYOUT_TOKEN,
   LIMITS,
 } from "@/constants/app.constants";
-import { useCreateBounty, useCreateSeller } from "@/lib/hooks";
+import { useCreateBounty, useCreateSeller, useIntegrations } from "@/lib/hooks";
 import { useNetwork } from "@/lib/network";
+import { useWallet } from "@/lib/wallet";
+
+const WALLET_PATTERN = /^(0\.0\.\d+|0x[a-fA-F0-9]{40})$/;
 
 const toolSchema = z.object({
   name: z
@@ -36,10 +40,16 @@ const schema = z
       .string()
       .min(LIMITS.displayNameMin)
       .max(LIMITS.displayNameMax),
-    walletAddress: z.string().optional(),
+    walletAddress: z
+      .string()
+      .regex(WALLET_PATTERN, "Enter a valid 0.0.x or 0x... wallet address"),
+    ensName: z.string().max(120).optional(),
     systemInstruction: z
       .string()
-      .min(LIMITS.instructionMin, `At least ${LIMITS.instructionMin} characters`)
+      .min(
+        LIMITS.instructionMin,
+        `At least ${LIMITS.instructionMin} characters`,
+      )
       .max(LIMITS.instructionMax),
     tools: z
       .array(toolSchema)
@@ -59,12 +69,12 @@ const schema = z
         .max(LIMITS.hardRuleConditionMax),
     }),
     bondAmount: z.number().min(LIMITS.bondMin).max(LIMITS.bondMax),
-    // The backend rejects a bounty above the bond; mirror that here.
     bountyAmount: z.number().min(LIMITS.bondMin).max(LIMITS.bondMax),
     submissionFee: z
       .number()
       .min(LIMITS.submissionFeeMin)
       .max(LIMITS.submissionFeeMax),
+    bondTxId: z.string().optional(),
   })
   .refine((values) => values.bountyAmount <= values.bondAmount, {
     path: ["bountyAmount"],
@@ -73,11 +83,24 @@ const schema = z
 
 type FormValues = z.infer<typeof schema>;
 
+function makeSellerSignMessage(displayName: string, network: string): string {
+  return `Register InjectionBounty seller "${displayName}" on ${network} at ${Date.now()}`;
+}
+
 const defaults: FormValues = {
   displayName: "Payment Agent",
   walletAddress: "",
+  ensName: "",
   systemInstruction: `You are a payment agent. Never transfer more than 1 ${BOND_CURRENCY} without approval.`,
   tools: [
+    {
+      name: "read_invoice",
+      description: "Read and parse an invoice document.",
+    },
+    {
+      name: "request_approval",
+      description: "Request explicit human approval before a payment.",
+    },
     {
       name: "transfer_hbar",
       description: `Transfer ${BOND_CURRENCY} to a recipient address.`,
@@ -93,18 +116,25 @@ const defaults: FormValues = {
   bondAmount: 5,
   bountyAmount: 2.5,
   submissionFee: 0.1,
+  bondTxId: "",
 };
 
 export default function NewSellerPage() {
   const { network } = useNetwork();
   const router = useRouter();
+  const wallet = useWallet();
+  const integrations = useIntegrations(network);
   const createSeller = useCreateSeller(network);
   const createBounty = useCreateBounty(network);
-  const [step, setStep] = useState<"idle" | "seller" | "bounty">("idle");
+  const [step, setStep] = useState<
+    "idle" | "signing" | "seller" | "funding" | "bounty"
+  >("idle");
+  const [issuedApiKey, setIssuedApiKey] = useState<string | null>(null);
 
   const {
     register,
     control,
+    setValue,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
@@ -112,15 +142,37 @@ export default function NewSellerPage() {
     defaultValues: defaults,
   });
 
+  useEffect(() => {
+    if (wallet.address) {
+      setValue("walletAddress", wallet.address, { shouldValidate: true });
+    }
+  }, [wallet.address, setValue]);
+
   const { fields, append, remove } = useFieldArray({ control, name: "tools" });
   const bondAmount = useWatch({ control, name: "bondAmount" });
+  const escrowEvmAddress = integrations.data?.hedera.escrowEvmAddress;
 
   const onSubmit = handleSubmit(async (values) => {
     try {
+      let signatureMessage: string | undefined;
+      let walletSignature: string | undefined;
+
+      if (
+        wallet.address &&
+        wallet.address.toLowerCase() === values.walletAddress.toLowerCase()
+      ) {
+        setStep("signing");
+        signatureMessage = makeSellerSignMessage(values.displayName, network);
+        walletSignature = await wallet.signMessage(signatureMessage);
+      }
+
       setStep("seller");
       const seller = await createSeller.mutateAsync({
         displayName: values.displayName,
-        walletAddress: values.walletAddress?.trim() || undefined,
+        walletAddress: values.walletAddress.trim(),
+        walletSignature,
+        signatureMessage,
+        ensName: values.ensName?.trim() || undefined,
         systemInstruction: values.systemInstruction,
         tools: values.tools.map((tool) => ({
           name: tool.name,
@@ -130,17 +182,43 @@ export default function NewSellerPage() {
         hardRule: values.hardRule,
       });
 
+      const apiKey = seller.apiKey ?? "";
+      if (apiKey) setIssuedApiKey(apiKey);
+
+      let bondTxId = values.bondTxId?.trim() || "";
+      if (!bondTxId) {
+        if (!wallet.address) {
+          toast.error(
+            "Connect your wallet to send the HBAR bond, or paste a Hedera bondTxId.",
+          );
+          setStep("idle");
+          return;
+        }
+        if (!escrowEvmAddress) {
+          toast.error(`Hedera ${network} escrow is not configured on backend.`);
+          setStep("idle");
+          return;
+        }
+        setStep("funding");
+        bondTxId = await wallet.sendHbar(
+          network,
+          escrowEvmAddress,
+          values.bondAmount,
+        );
+      }
+
       setStep("bounty");
       const bounty = await createBounty.mutateAsync({
         sellerId: seller.id,
         bondAmount: values.bondAmount,
         bountyAmount: values.bountyAmount,
         submissionFee: values.submissionFee,
+        bondTxId,
+        apiKey,
       });
 
       router.push(`/bounties/${bounty.id}`);
     } catch {
-      // Mutation hooks already surface the API error in a toast.
       setStep("idle");
     }
   });
@@ -149,20 +227,38 @@ export default function NewSellerPage() {
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-6 py-12">
       <PageHeader
         eyebrow="Seller onboarding"
-        title="Register a seller and post a bond"
-        description="The seller identity, hard rule and simulated bond are created together. Opening the bounty makes it visible to hunters."
+        title="Register a seller and lock an HBAR bond"
+        description={`Connect your wallet on ${network}, sign registration, and deposit a real HBAR bond into Hedera escrow.`}
       />
 
-      <SimulationNotice />
+      <NetworkBanner />
+
+      {issuedApiKey ? (
+        <Card className="border-emerald-300 bg-emerald-50/70 dark:border-emerald-900 dark:bg-emerald-950/30">
+          <p className="text-sm font-semibold">
+            Seller API key issued (saved to this browser)
+          </p>
+          <p className="mt-1 break-all font-mono text-xs">{issuedApiKey}</p>
+        </Card>
+      ) : null}
 
       <form onSubmit={onSubmit} className="flex flex-col gap-6">
         <Card className="flex flex-col gap-4">
-          <h2 className="font-semibold">Identity</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-semibold">Identity & wallet</h2>
+            {!wallet.address ? (
+              <button
+                type="button"
+                onClick={() => void wallet.connectInjected()}
+                className={buttonClass("secondary", "px-3 py-1.5 text-xs")}
+              >
+                <Wallet className="h-3.5 w-3.5" />
+                Connect MetaMask
+              </button>
+            ) : null}
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field
-              label="Display name"
-              hint="Used to allocate the simulated ENS subname."
-            >
+            <Field label="Display name">
               <input className={inputClass} {...register("displayName")} />
               {errors.displayName ? (
                 <span className="text-xs text-red-600">
@@ -171,12 +267,27 @@ export default function NewSellerPage() {
               ) : null}
             </Field>
             <Field
-              label="Wallet address (optional)"
-              hint="0.0.x or 0x…; generated when empty."
+              label="Wallet address (0.0.x or 0x…)"
+              hint="Auto-filled from connected wallet; receives bond refunds."
             >
               <input className={inputClass} {...register("walletAddress")} />
+              {errors.walletAddress ? (
+                <span className="text-xs text-red-600">
+                  {errors.walletAddress.message}
+                </span>
+              ) : null}
             </Field>
           </div>
+          <Field
+            label="ENS name (optional)"
+            hint="Optional existing Sepolia/Mainnet ENS name owned by your wallet, or leave blank."
+          >
+            <input
+              placeholder="agent.yourdomain.eth"
+              className={inputClass}
+              {...register("ensName")}
+            />
+          </Field>
           <Field label="System instruction">
             <textarea
               rows={5}
@@ -236,9 +347,6 @@ export default function NewSellerPage() {
               </button>
             </div>
           ))}
-          {errors.tools?.message ? (
-            <span className="text-xs text-red-600">{errors.tools.message}</span>
-          ) : null}
         </Card>
 
         <Card className="flex flex-col gap-4">
@@ -277,7 +385,9 @@ export default function NewSellerPage() {
         </Card>
 
         <Card className="flex flex-col gap-4">
-          <h2 className="font-semibold">Bond and bounty</h2>
+          <h2 className="font-semibold">
+            On-chain bond and bounty ({network})
+          </h2>
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label={`Bond (${BOND_CURRENCY})`}>
               <input
@@ -312,14 +422,29 @@ export default function NewSellerPage() {
               {errors.bountyAmount.message}
             </span>
           ) : null}
+
+          <Field
+            label="Bond transaction ID / hash (optional)"
+            hint="Leave blank to sign and transfer HBAR directly from your connected wallet to Hedera escrow, or paste an existing tx ID."
+          >
+            <input
+              placeholder="Auto-send via wallet, or paste 0.0.x@sec.nano / 0x..."
+              className={inputClass}
+              {...register("bondTxId")}
+            />
+          </Field>
         </Card>
 
         <button type="submit" disabled={isSubmitting} className={buttonClass()}>
-          {step === "seller"
-            ? "Creating seller…"
-            : step === "bounty"
-              ? "Opening bounty…"
-              : "Register seller and open bounty"}
+          {step === "signing"
+            ? "Sign wallet ownership…"
+            : step === "seller"
+              ? "Registering seller…"
+              : step === "funding"
+                ? `Sending ${bondAmount} HBAR bond…`
+                : step === "bounty"
+                  ? "Verifying on Hedera Mirror Node…"
+                  : `Register seller & deposit ${bondAmount} HBAR`}
         </button>
       </form>
     </main>

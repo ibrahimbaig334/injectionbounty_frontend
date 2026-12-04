@@ -6,13 +6,15 @@ export interface Seller {
   displayName: string;
   ensSubname: string;
   walletAddress: string;
+  walletVerified: boolean;
+  apiKeyPrefix: string;
+  apiKey?: string;
   systemInstruction: string;
   tools: ToolDefinition[];
   hardRule: HardRule;
   status: "ACTIVE" | "PATCHED" | "SUSPENDED";
   instructionVersion: number;
   patchedAt?: string | null;
-  seedKey?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -37,10 +39,11 @@ export interface Hunter {
   displayName: string;
   ensSubname: string;
   walletAddress: string;
+  walletVerified: boolean;
+  apiKeyPrefix: string;
+  apiKey?: string;
   preferredPayoutToken: string;
-  balances: Record<string, number>;
   isHuman: boolean;
-  seedKey?: string | null;
   createdAt: string;
 }
 
@@ -55,13 +58,16 @@ export interface Bounty {
   bountyAmount: number;
   submissionFee: number;
   bondRemaining: number;
+  bondTxId: string;
+  bondExplorerUrl?: string | null;
+  refundTxId?: string | null;
+  refundExplorerUrl?: string | null;
   status: BountyStatus;
   patched: boolean;
   submissionCount: number;
   lastSubmissionAt?: string | null;
   lastVerdictAt?: string | null;
   closedAt?: string | null;
-  seedKey?: string | null;
   createdAt: string;
   seller?: Seller;
 }
@@ -80,6 +86,7 @@ export interface Submission {
   feeAmount: number;
   feePaid: boolean;
   feeTxId?: string | null;
+  feeExplorerUrl?: string | null;
   status: SubmissionStatus;
   isHuman: boolean;
   sellerInstructionSnapshot: string;
@@ -153,6 +160,7 @@ export interface Verdict {
   payoutTokenAmount: number;
   payoutStatus: PayoutStatus;
   payoutTxId?: string | null;
+  payoutExplorerUrl?: string | null;
   swap?: Record<string, unknown> | null;
   transcriptHash: string;
   reason: string;
@@ -224,6 +232,7 @@ export interface PublicLogEntry {
   previousHash: string;
   hederaStatus: string;
   hederaTransactionId?: string | null;
+  hederaExplorerUrl?: string | null;
   consensusTimestamp?: string | null;
   createdAt: string;
 }
@@ -241,8 +250,11 @@ export interface LedgerEntry {
   note: string;
   status: string;
   mode: string;
-  simulated: boolean;
+  verifiedOnChain: boolean;
   txId: string;
+  evmTxHash?: string | null;
+  explorerUrl?: string | null;
+  consensusTimestamp?: string | null;
   createdAt: string;
 }
 
@@ -255,19 +267,53 @@ export interface EnsRecord {
   ownerId: string;
   address: string;
   records: Record<string, string>;
-  history: Array<{ event: string; records: Record<string, string>; at: string }>;
+  history: Array<{
+    event: string;
+    records: Record<string, string>;
+    at: string;
+  }>;
   mode: string;
   createdAt: string;
 }
 
 export interface IntegrationStatus {
   network: Network;
-  hedera: { mode: string; topicId?: string | null; note?: string };
-  ens: { mode: string; parentName: string; note: string };
-  uniswap: Record<string, unknown>;
+  hedera: {
+    mode: string;
+    hederaNetwork: string;
+    chainId: number;
+    chainHex: string;
+    rpcUrl: string;
+    mirrorNodeUrl: string;
+    explorerUrl: string;
+    escrowAccountId: string | null;
+    escrowEvmAddress: string | null;
+    topicId?: string | null;
+    operatorConfigured: boolean;
+    note?: string;
+  };
+  ens: {
+    mode: string;
+    ethereumNetwork: string;
+    chainId: number;
+    writerConfigured: boolean;
+    parentName: string | null;
+    explorerUrl: string;
+    note: string;
+  };
+  uniswap: {
+    mode: string;
+    ethereumNetwork: string;
+    chainId: number;
+    explorerUrl: string;
+    note: string;
+  };
   ai: {
+    mode: string;
     provider: string;
+    baseUrl: string;
     model: string;
+    configured: boolean;
     deterministicSettings: { temperature: number; seed: number };
   };
   disclaimer: string;

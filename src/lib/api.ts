@@ -1,5 +1,6 @@
 import {
   API_BASE_URL,
+  API_KEY_HEADER,
   DEFAULT_NETWORK,
   NETWORK_HEADER,
   type Network,
@@ -37,6 +38,7 @@ export class ApiError extends Error {
 
 interface RequestOptions {
   network?: Network;
+  apiKey?: string;
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   body?: unknown;
   query?: Record<string, string | number | undefined>;
@@ -58,12 +60,17 @@ export async function apiFetch<T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<T> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    [NETWORK_HEADER]: options.network ?? DEFAULT_NETWORK,
+  };
+  if (options.apiKey?.trim()) {
+    headers[API_KEY_HEADER] = options.apiKey.trim();
+  }
+
   const response = await fetch(buildUrl(path, options.query), {
     method: options.method ?? "GET",
-    headers: {
-      "Content-Type": "application/json",
-      [NETWORK_HEADER]: options.network ?? DEFAULT_NETWORK,
-    },
+    headers,
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
     cache: "no-store",
   });
