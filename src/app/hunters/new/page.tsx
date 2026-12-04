@@ -5,11 +5,7 @@ import Link from "next/link";
 import { UserPlus, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { buttonClass, Card, Field, inputClass } from "@/components/ui";
-import {
-  CURRENCIES,
-  DEFAULT_PAYOUT_TOKEN,
-  LIMITS,
-} from "@/constants/app.constants";
+import { DEFAULT_PAYOUT_TOKEN, LIMITS } from "@/constants/app.constants";
 import { useCreateHunter } from "@/lib/hooks";
 import { useNetwork } from "@/lib/network";
 import { useWallet } from "@/lib/wallet";
@@ -24,8 +20,7 @@ export default function NewHunterPage() {
   const [walletOverride, setWalletOverride] = useState<string | null>(null);
   const walletAddress = walletOverride ?? wallet.address ?? "";
   const [ensName, setEnsName] = useState("");
-  const [preferredPayoutToken, setPreferredPayoutToken] =
-    useState<string>(DEFAULT_PAYOUT_TOKEN);
+  const preferredPayoutToken = DEFAULT_PAYOUT_TOKEN;
   const [createdHunter, setCreatedHunter] = useState<{
     id: string;
     apiKey?: string;
@@ -120,21 +115,12 @@ export default function NewHunterPage() {
               className={inputClass}
             />
           </Field>
-          <Field
-            label="Preferred payout token"
-            hint="HBAR settles directly on Hedera. USDC/WHBAR require live Uniswap V3 config on Ethereum."
-          >
-            <select
-              value={preferredPayoutToken}
-              onChange={(event) => setPreferredPayoutToken(event.target.value)}
-              className={inputClass}
+          <Field label="Preferred payout token" hint="Hunters are paid in HBAR on Hedera.">
+            <div
+              className={`${inputClass} bg-zinc-50 text-zinc-500 dark:bg-zinc-900/60`}
             >
-              {CURRENCIES.map((currency) => (
-                <option key={currency} value={currency}>
-                  {currency}
-                </option>
-              ))}
-            </select>
+              {DEFAULT_PAYOUT_TOKEN}
+            </div>
           </Field>
           <button
             type="button"

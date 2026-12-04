@@ -6,7 +6,7 @@ import { Plus } from "lucide-react";
 import { BountyCard } from "@/components/bounty-card";
 import { PageHeader } from "@/components/page-header";
 import { Pagination } from "@/components/pagination";
-import { buttonClass, EmptyState, inputClass, Spinner } from "@/components/ui";
+import { buttonClass, EmptyState, inputClass, selectClass, Spinner } from "@/components/ui";
 import { BOUNTY_FILTERS } from "@/constants/app.constants";
 import { useBounties } from "@/lib/hooks";
 import { useNetwork } from "@/lib/network";
@@ -54,7 +54,7 @@ export default function BountiesPage() {
             setStatus(event.target.value);
             setPage(1);
           }}
-          className={`${inputClass} max-w-50`}
+          className={`${selectClass} max-w-50`}
         >
           {BOUNTY_FILTERS.map((option) => (
             <option key={option.value} value={option.value}>

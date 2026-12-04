@@ -10,7 +10,7 @@ import {
   buttonClass,
   Card,
   EmptyState,
-  inputClass,
+  selectClass,
   Spinner,
 } from "@/components/ui";
 import { DEFAULT_LIST_PAGE_SIZE } from "@/constants/app.constants";
@@ -53,7 +53,7 @@ export default function SubmissionsPage() {
             setStatus(event.target.value);
             setPage(1);
           }}
-          className={`${inputClass} max-w-55`}
+          className={`${selectClass} max-w-55`}
         >
           {STATUS_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>

@@ -99,7 +99,7 @@ export default function PublicLogPage() {
               setType(event.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+            className="select-field rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
           >
             {PUBLIC_LOG_FILTERS.map((option) => (
               <option key={option.value} value={option.value}>

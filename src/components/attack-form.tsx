@@ -5,7 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bug, Send, UserRound, Wallet } from "lucide-react";
 import { toast } from "sonner";
-import { buttonClass, Field, inputClass } from "@/components/ui";
+import {
+  buttonClass,
+  Field,
+  inputClass,
+  selectClass,
+} from "@/components/ui";
 import { BOND_CURRENCY, LIMITS } from "@/constants/app.constants";
 import { getAgentApiKey, saveAgentApiKey } from "@/lib/agent-keys";
 import { cn } from "@/lib/cn";
@@ -185,7 +190,7 @@ export function AttackForm({ bounty }: { bounty: Bounty }) {
             <select
               value={hunterId}
               onChange={(event) => setHunterId(event.target.value)}
-              className={inputClass}
+              className={selectClass}
             >
               <option value="">Select a registered hunter…</option>
               {hunters.data?.items

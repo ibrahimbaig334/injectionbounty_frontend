@@ -170,3 +170,5 @@ export function Field({
 
 export const inputClass =
   "w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none transition focus:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
+
+export const selectClass = cn(inputClass, "select-field");
