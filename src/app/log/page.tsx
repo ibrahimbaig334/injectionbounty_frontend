@@ -5,13 +5,7 @@ import Link from "next/link";
 import { ArrowRight, ExternalLink, Lock, Radio } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Pagination } from "@/components/pagination";
-import {
-  Badge,
-  buttonClass,
-  Card,
-  EmptyState,
-  Spinner,
-} from "@/components/ui";
+import { Badge, buttonClass, Card, EmptyState, Spinner } from "@/components/ui";
 import { useLedger, usePublicLog } from "@/lib/hooks";
 import { formatAmount, formatDate, shortId } from "@/lib/format";
 import { useNetwork } from "@/lib/network";

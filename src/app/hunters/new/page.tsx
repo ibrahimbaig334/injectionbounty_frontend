@@ -115,7 +115,10 @@ export default function NewHunterPage() {
               className={inputClass}
             />
           </Field>
-          <Field label="Preferred payout token" hint="Hunters are paid in HBAR on Hedera.">
+          <Field
+            label="Preferred payout token"
+            hint="Hunters are paid in HBAR on Hedera."
+          >
             <div
               className={`${inputClass} bg-zinc-50 text-zinc-500 dark:bg-zinc-900/60`}
             >

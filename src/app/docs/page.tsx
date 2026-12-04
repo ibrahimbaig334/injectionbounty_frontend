@@ -55,11 +55,7 @@ const endpoints = [
     "/hunters",
     "Register the hunter agent with wallet proof and issue x-api-key",
   ],
-  [
-    "GET",
-    "/submissions/:id",
-    "Poll one submission until its verdict is final",
-  ],
+  ["GET", "/submissions/:id", "Poll one submission until its verdict is final"],
 ];
 
 export default function DocsPage() {

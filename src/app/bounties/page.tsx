@@ -6,7 +6,13 @@ import { Plus } from "lucide-react";
 import { BountyCard } from "@/components/bounty-card";
 import { PageHeader } from "@/components/page-header";
 import { Pagination } from "@/components/pagination";
-import { buttonClass, EmptyState, inputClass, selectClass, Spinner } from "@/components/ui";
+import {
+  buttonClass,
+  EmptyState,
+  inputClass,
+  selectClass,
+  Spinner,
+} from "@/components/ui";
 import { BOUNTY_FILTERS } from "@/constants/app.constants";
 import { useBounties } from "@/lib/hooks";
 import { useNetwork } from "@/lib/network";

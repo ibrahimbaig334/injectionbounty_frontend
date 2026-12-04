@@ -66,9 +66,10 @@ function buildUrl(path: string, query?: RequestOptions["query"]): string {
   const base = resolveApiBase();
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const full = `${base}${normalizedPath}`;
-  const url = full.startsWith("http://") || full.startsWith("https://")
-    ? new URL(full)
-    : new URL(full, "http://localhost");
+  const url =
+    full.startsWith("http://") || full.startsWith("https://")
+      ? new URL(full)
+      : new URL(full, "http://localhost");
   if (query) {
     for (const [key, value] of Object.entries(query)) {
       if (value !== undefined && value !== "") {

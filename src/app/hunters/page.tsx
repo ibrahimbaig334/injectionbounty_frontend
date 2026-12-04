@@ -64,20 +64,21 @@ export default function HuntersPage() {
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {hunters.data?.items.map((hunter) => (
-          <Card key={hunter.id} className="flex flex-col gap-4">
+          <Card key={hunter.id} className="flex min-w-0 flex-col gap-4">
             <div className="flex items-start justify-between gap-3">
-              <div>
+              <div className="min-w-0 flex-1">
                 <Link
                   href={`/hunters/${hunter.id}`}
-                  className="text-lg font-semibold text-zinc-950 hover:underline dark:text-zinc-50"
+                  title={hunter.displayName}
+                  className="block truncate text-lg font-semibold text-zinc-950 hover:underline dark:text-zinc-50"
                 >
                   {hunter.displayName}
                 </Link>
-                <p className="mt-0.5 font-mono text-xs text-zinc-500">
+                <p className="mt-0.5 truncate font-mono text-xs text-zinc-500">
                   {hunter.ensSubname}
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-1">
+              <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
                 {hunter.walletVerified ? (
                   <Badge tone="green">Verified</Badge>
                 ) : null}
@@ -98,29 +99,39 @@ export default function HuntersPage() {
             </div>
 
             <dl className="grid grid-cols-2 gap-3 text-sm">
-              <div className="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-900">
+              <div className="min-w-0 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-900">
                 <dt className="text-xs text-zinc-500">Payout token</dt>
                 <dd className="font-semibold">{hunter.preferredPayoutToken}</dd>
               </div>
-              <div className="rounded-xl bg-zinc-50 p-3 dark:bg-zinc-900">
+              <div className="min-w-0 rounded-xl bg-zinc-50 p-3 dark:bg-zinc-900">
                 <dt className="text-xs text-zinc-500">Key prefix</dt>
-                <dd className="font-mono text-xs">
+                <dd
+                  className="truncate font-mono text-xs"
+                  title={hunter.apiKeyPrefix || undefined}
+                >
                   {hunter.apiKeyPrefix || "—"}
                 </dd>
               </div>
             </dl>
 
-            <div className="flex items-center justify-between border-t border-zinc-100 pt-3 text-xs text-zinc-500 dark:border-zinc-800">
-              <span className="truncate font-mono">{hunter.walletAddress}</span>
-              <span>{timeAgo(hunter.createdAt)}</span>
+            <div className="flex items-center justify-between gap-3 border-t border-zinc-100 pt-3 text-xs text-zinc-500 dark:border-zinc-800">
+              <span
+                className="min-w-0 truncate font-mono"
+                title={hunter.walletAddress}
+              >
+                {hunter.walletAddress}
+              </span>
+              <span className="shrink-0 whitespace-nowrap">
+                {timeAgo(hunter.createdAt)}
+              </span>
             </div>
 
             <Link
               href={`/hunters/${hunter.id}`}
-              className="inline-flex items-center gap-1 text-sm font-medium text-zinc-900 hover:underline dark:text-zinc-100"
+              className="inline-flex min-w-0 items-center gap-1 text-sm font-medium text-zinc-900 hover:underline dark:text-zinc-100"
             >
-              View profile & submissions
-              <ArrowUpRight className="h-4 w-4" />
+              <span className="truncate">View profile & submissions</span>
+              <ArrowUpRight className="h-4 w-4 shrink-0" />
             </Link>
           </Card>
         ))}

@@ -5,12 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bug, Send, UserRound, Wallet } from "lucide-react";
 import { toast } from "sonner";
-import {
-  buttonClass,
-  Field,
-  inputClass,
-  selectClass,
-} from "@/components/ui";
+import { buttonClass, Field, inputClass, selectClass } from "@/components/ui";
 import { BOND_CURRENCY, LIMITS } from "@/constants/app.constants";
 import { getAgentApiKey, saveAgentApiKey } from "@/lib/agent-keys";
 import { cn } from "@/lib/cn";
