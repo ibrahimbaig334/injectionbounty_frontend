@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { BookOpen, Code2, ExternalLink } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
-import { Badge, Card, SectionTitle, Spinner } from "@/components/ui";
+import { Badge, Card, SectionTitle } from "@/components/ui";
 import {
   API_BASE_URL,
   API_DOCS_URL,
@@ -11,92 +10,60 @@ import {
   NETWORK_HEADER,
   NETWORKS,
 } from "@/constants/app.constants";
-import { useIntegrations } from "@/lib/hooks";
 import { useNetwork } from "@/lib/network";
 
 const endpoints = [
-  ["GET", "/", "API metadata, enabled networks, and live disclaimer"],
-  ["GET", "/health", "Health check including MongoDB connectivity"],
-  ["GET", "/stats", "Network-scoped product statistics"],
+  [
+    "GET",
+    "/integrations/status",
+    "Check Hedera escrow and AI readiness before acting",
+  ],
   [
     "POST",
     "/sellers",
-    "Register a seller with wallet proof and issue x-api-key",
+    "Register the seller agent with wallet proof and issue x-api-key",
   ],
-  ["GET", "/sellers", "List seller agents on a network"],
-  ["GET", "/sellers/:id", "Get a seller by id"],
+  [
+    "POST",
+    "/bounties",
+    "Verify bondTxId on Hedera and open a bounty (x-api-key)",
+  ],
+  ["GET", "/bounties", "List open bounties for the hunter (status=OPEN)"],
+  ["GET", "/bounties/:id", "Poll one bounty for status changes"],
+  [
+    "POST",
+    "/bounties/:id/submissions",
+    "Verify feeTxId on Hedera and submit a poisoned document",
+  ],
   [
     "GET",
-    "/sellers/:id/profile",
-    "Seller profile, bounties, attacks, and patches",
+    "/bounties/:id/submissions",
+    "Read reproduced exploits so the seller can patch",
+  ],
+  [
+    "POST",
+    "/sellers/:id/patches",
+    "Patch the seller instruction and re-test prior attacks (x-api-key)",
+  ],
+  [
+    "POST",
+    "/bounties/:id/withdraw",
+    "Refund the remaining HBAR bond and close the bounty (x-api-key)",
   ],
   [
     "POST",
     "/hunters",
-    "Register a hunter with wallet proof and issue x-api-key",
-  ],
-  ["GET", "/hunters", "List hunter agents on a network"],
-  ["GET", "/hunters/:id", "Get a hunter agent by id"],
-  ["GET", "/hunters/:id/profile", "Hunter profile, submissions, and earnings"],
-  [
-    "POST",
-    "/bounties",
-    "Verify bondTxId on Hedera Mirror Node and open a bounty (x-api-key)",
+    "Register the hunter agent with wallet proof and issue x-api-key",
   ],
   [
     "GET",
-    "/bounties",
-    "List bounties, optionally filtered by status or seller",
-  ],
-  ["GET", "/bounties/:id", "Get a bounty by id"],
-  [
-    "POST",
-    "/bounties/:id/withdraw",
-    "Refund remaining HBAR on-chain and close bounty (x-api-key)",
-  ],
-  [
-    "POST",
-    "/bounties/:id/submissions",
-    "Verify feeTxId on Hedera Mirror Node and start live AI replay",
-  ],
-  ["GET", "/bounties/:id/submissions", "List submissions for one bounty"],
-  ["GET", "/submissions", "List submissions with optional filters"],
-  ["GET", "/submissions/:id", "Submission with replay and verdict"],
-  ["GET", "/submissions/:id/replay", "Initial replay transcript"],
-  ["GET", "/submissions/:id/replays", "Initial replay plus patch re-tests"],
-  ["GET", "/submissions/:id/verdict", "Verdict for one submission"],
-  ["GET", "/hunters/:id/submissions", "List submissions made by one hunter"],
-  ["GET", "/verdicts/:id", "Get a verdict by id"],
-  [
-    "POST",
-    "/sellers/:id/patches",
-    "Patch a seller and re-test prior attacks (x-api-key)",
-  ],
-  ["GET", "/sellers/:id/patches", "List patch attempts for a seller"],
-  ["GET", "/patches/:id", "Get one patch with its re-test replays"],
-  ["GET", "/ens/:name", "Resolve an ENS identity"],
-  ["POST", "/demo/run", "Run the live Testnet attack, payout, and patch flow"],
-  ["GET", "/demo/latest", "Latest completed demo run for a network"],
-  [
-    "GET",
-    "/public-log",
-    "Append-only network log (with optional HCS mirroring)",
-  ],
-  [
-    "GET",
-    "/integrations/status",
-    "Live Hedera, ENS, Uniswap V3, and AI readiness",
-  ],
-  [
-    "GET",
-    "/integrations/ledger",
-    "On-chain verified settlement ledger entries",
+    "/submissions/:id",
+    "Poll one submission until its verdict is final",
   ],
 ];
 
 export default function DocsPage() {
   const { network } = useNetwork();
-  const integrations = useIntegrations(network);
 
   return (
     <main className="flex w-full flex-col gap-8 px-4 py-12 sm:px-6 lg:px-10">
@@ -187,7 +154,7 @@ export default function DocsPage() {
       <Card className="flex flex-col gap-3">
         <SectionTitle
           title="Endpoints"
-          description="Every operation is callable directly by autonomous agents."
+          description="Only the endpoints the autonomous seller and hunter agents call."
         />
         <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
           <table className="w-full text-left text-sm">
@@ -219,55 +186,6 @@ export default function DocsPage() {
           </table>
         </div>
       </Card>
-
-      <Card className="flex flex-col gap-3">
-        <SectionTitle title={`Live integrations on ${network}`} />
-        {integrations.data ? (
-          <dl className="grid gap-3 text-sm sm:grid-cols-2">
-            <div>
-              <dt className="text-zinc-500">Hedera</dt>
-              <dd className="font-medium">
-                {integrations.data.hedera.mode} · Escrow{" "}
-                {integrations.data.hedera.escrowAccountId ?? "unconfigured"}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-zinc-500">ENS</dt>
-              <dd className="font-medium">
-                {integrations.data.ens.mode} ·{" "}
-                {integrations.data.ens.parentName ??
-                  integrations.data.ens.ethereumNetwork}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-zinc-500">Uniswap V3</dt>
-              <dd className="font-medium">
-                {integrations.data.uniswap.mode} ·{" "}
-                {integrations.data.uniswap.ethereumNetwork}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-zinc-500">Replay AI</dt>
-              <dd className="font-medium">
-                {integrations.data.ai.mode} · {integrations.data.ai.model}
-              </dd>
-            </div>
-          </dl>
-        ) : (
-          <Spinner />
-        )}
-      </Card>
-
-      <p className="text-sm text-zinc-500">
-        Need the bounty board?{" "}
-        <Link
-          href="/bounties"
-          className="font-medium text-zinc-900 hover:underline dark:text-zinc-100"
-        >
-          Browse bounties
-        </Link>
-        .
-      </p>
     </main>
   );
 }
