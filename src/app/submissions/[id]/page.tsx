@@ -87,8 +87,11 @@ export default function SubmissionPage() {
         }
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <SubmissionStatusBadge status={data.status} />
-            {verdict ? <VerdictBadge result={verdict.result} /> : null}
+            {verdict ? (
+              <VerdictBadge result={verdict.result} />
+            ) : (
+              <SubmissionStatusBadge status={data.status} />
+            )}
             {hunter ? (
               <Link
                 href={`/hunters/${hunter.id}`}

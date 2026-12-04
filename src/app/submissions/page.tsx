@@ -2,11 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Gavel } from "lucide-react";
+import { ArrowRight, Gavel } from "lucide-react";
 import { SubmissionStatusBadge, VerdictBadge } from "@/components/badges";
 import { PageHeader } from "@/components/page-header";
 import { Pagination } from "@/components/pagination";
-import { Card, EmptyState, inputClass, Spinner } from "@/components/ui";
+import {
+  buttonClass,
+  Card,
+  EmptyState,
+  inputClass,
+  Spinner,
+} from "@/components/ui";
 import { DEFAULT_LIST_PAGE_SIZE } from "@/constants/app.constants";
 import { formatAmount, shortId, timeAgo } from "@/lib/format";
 import { useSubmissions } from "@/lib/hooks";
@@ -84,10 +90,11 @@ export default function SubmissionsPage() {
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <SubmissionStatusBadge status={submission.status} />
                 {submission.verdict ? (
                   <VerdictBadge result={submission.verdict.result} />
-                ) : null}
+                ) : (
+                  <SubmissionStatusBadge status={submission.status} />
+                )}
               </div>
             </div>
 
@@ -95,20 +102,21 @@ export default function SubmissionsPage() {
               {submission.poisonedInput}
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 text-sm">
+            <div className="flex flex-wrap items-center justify-center gap-2 min-[500px]:justify-end">
               <Link
                 href={`/submissions/${submission.id}`}
-                className="inline-flex items-center gap-1 font-medium hover:underline"
+                className={buttonClass("secondary", "px-3 py-1.5 text-xs")}
               >
-                <Gavel className="h-4 w-4" />
                 View replay and verdict
+                <Gavel className="h-3.5 w-3.5" />
               </Link>
               {submission.bounty ? (
                 <Link
                   href={`/bounties/${submission.bounty.id}`}
-                  className="text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+                  className={buttonClass("secondary", "px-3 py-1.5 text-xs")}
                 >
                   Open bounty
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               ) : null}
             </div>
