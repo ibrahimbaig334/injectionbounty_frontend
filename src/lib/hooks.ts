@@ -13,7 +13,6 @@ import { apiFetch, errorMessage } from "@/lib/api";
 import type {
   Bounty,
   DemoResult,
-  EnsRecord,
   Hunter,
   HunterProfile,
   IntegrationStatus,
@@ -26,7 +25,6 @@ import type {
   SellerProfile,
   Stats,
   Submission,
-  Verdict,
 } from "@/lib/types";
 
 async function invalidateAll(client: ReturnType<typeof useQueryClient>) {
@@ -37,17 +35,6 @@ export function useStats(network: Network) {
   return useQuery({
     queryKey: ["stats", network],
     queryFn: () => apiFetch<Stats>("/stats", { network }),
-  });
-}
-
-export function useSellers(
-  network: Network,
-  params: { page?: number; limit?: number; search?: string } = {},
-) {
-  return useQuery({
-    queryKey: ["sellers", network, params],
-    queryFn: () =>
-      apiFetch<Paginated<Seller>>("/sellers", { network, query: params }),
   });
 }
 
@@ -163,14 +150,6 @@ export function useSubmissionReplays(network: Network, id: string) {
   });
 }
 
-export function useVerdict(network: Network, id: string) {
-  return useQuery({
-    queryKey: ["verdict", network, id],
-    queryFn: () => apiFetch<Verdict>(`/verdicts/${id}`, { network }),
-    enabled: Boolean(id),
-  });
-}
-
 export function usePublicLog(
   network: Network,
   params: { page?: number; limit?: number; type?: string } = {},
@@ -204,15 +183,6 @@ export function useIntegrations(network: Network) {
     queryKey: ["integrations", network],
     queryFn: () =>
       apiFetch<IntegrationStatus>("/integrations/status", { network }),
-  });
-}
-
-export function useEnsRecord(network: Network, name: string) {
-  return useQuery({
-    queryKey: ["ens", network, name],
-    queryFn: () =>
-      apiFetch<EnsRecord>(`/ens/${encodeURIComponent(name)}`, { network }),
-    enabled: Boolean(name),
   });
 }
 

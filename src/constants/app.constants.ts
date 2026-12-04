@@ -82,7 +82,7 @@ export const BOND_CURRENCY: Currency = "HBAR";
 
 export const DEFAULT_PAYOUT_TOKEN: Currency = "HBAR";
 
-export const DEFAULT_LIST_PAGE_SIZE = 20;
+export const DEFAULT_LIST_PAGE_SIZE = 12;
 
 export const LIMITS = {
   displayNameMin: 2,
