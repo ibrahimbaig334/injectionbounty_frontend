@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Trophy } from "lucide-react";
+import { ArrowLeft, Gavel, Trophy } from "lucide-react";
 import {
   StatusBadge,
   SubmissionStatusBadge,
@@ -11,6 +11,7 @@ import {
 import { PageHeader } from "@/components/page-header";
 import {
   Badge,
+  buttonClass,
   Card,
   EmptyState,
   SectionTitle,
@@ -116,21 +117,25 @@ export default function HunterProfilePage() {
                     {formatDate(submission.createdAt)}
                   </p>
                   <div className="flex items-center gap-2">
-                    <SubmissionStatusBadge status={submission.status} />
                     {submission.verdict ? (
                       <VerdictBadge result={submission.verdict.result} />
-                    ) : null}
+                    ) : (
+                      <SubmissionStatusBadge status={submission.status} />
+                    )}
                   </div>
                 </div>
                 <p className="line-clamp-2 text-sm text-zinc-600 dark:text-zinc-400">
                   {submission.poisonedInput}
                 </p>
-                <Link
-                  href={`/submissions/${submission.id}`}
-                  className="text-sm font-medium hover:underline"
-                >
-                  View replay
-                </Link>
+                <div>
+                  <Link
+                    href={`/submissions/${submission.id}`}
+                    className={buttonClass("secondary", "px-3 py-1.5 text-xs")}
+                  >
+                    View replay
+                    <Gavel className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
               </Card>
             ))
           )}

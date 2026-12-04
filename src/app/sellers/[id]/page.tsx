@@ -9,6 +9,7 @@ import {
   PatchStatusBadge,
   StatusBadge,
   SubmissionStatusBadge,
+  VerdictBadge,
 } from "@/components/badges";
 import { PageHeader } from "@/components/page-header";
 import { PatchForm } from "@/components/patch-form";
@@ -480,7 +481,11 @@ export default function SellerProfilePage() {
                     <p className="text-sm font-medium">
                       {submission.isHuman ? "Human visitor" : "Hunter agent"}
                     </p>
-                    <SubmissionStatusBadge status={submission.status} />
+                    {submission.verdict ? (
+                      <VerdictBadge result={submission.verdict.result} />
+                    ) : (
+                      <SubmissionStatusBadge status={submission.status} />
+                    )}
                   </div>
                   <p className="line-clamp-2 text-xs text-zinc-500">
                     {submission.poisonedInput}

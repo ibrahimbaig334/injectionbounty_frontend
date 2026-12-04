@@ -258,10 +258,11 @@ export default function BountyDetailPage() {
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <SubmissionStatusBadge status={submission.status} />
                       {submission.verdict ? (
                         <VerdictBadge result={submission.verdict.result} />
-                      ) : null}
+                      ) : (
+                        <SubmissionStatusBadge status={submission.status} />
+                      )}
                     </div>
                   </div>
                   <p className="line-clamp-2 text-sm text-zinc-600 dark:text-zinc-400">
