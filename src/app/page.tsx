@@ -72,7 +72,7 @@ export default function HomePage() {
           <p className="text-2xl font-medium text-zinc-700 dark:text-zinc-300">
             {APP_TAGLINE}
           </p>
-          <p className="max-w-2xl text-base leading-7 text-zinc-600 dark:text-zinc-400">
+          <p className="text-base leading-7 text-zinc-600 dark:text-zinc-400">
             {APP_DESCRIPTION} A hunter is paid on-chain only after the sandbox
             reproduces the forbidden tool call. No human judge, no AI judge, no
             payout on a claim alone.

@@ -12,7 +12,6 @@ import { saveAgentApiKey } from "@/lib/agent-keys";
 import { apiFetch, errorMessage } from "@/lib/api";
 import type {
   Bounty,
-  DemoResult,
   Hunter,
   HunterProfile,
   IntegrationStatus,
@@ -186,13 +185,6 @@ export function useIntegrations(network: Network) {
   });
 }
 
-export function useLatestDemo(network: Network) {
-  return useQuery({
-    queryKey: ["demo-latest", network],
-    queryFn: () => apiFetch<DemoResult | null>("/demo/latest", { network }),
-  });
-}
-
 function useInvalidatingMutation<TInput, TResult>(
   mutationFn: (input: TInput) => Promise<TResult>,
   successMessage: string,
@@ -349,27 +341,6 @@ export function useWithdrawBounty(network: Network) {
       }),
     "Remaining bond refunded on-chain and bounty closed.",
   );
-}
-
-export function useRunDemo(network: Network) {
-  const client = useQueryClient();
-  const mutation = useMutation({
-    mutationFn: (input: { fresh?: boolean }) =>
-      apiFetch<DemoResult>("/demo/run", {
-        network,
-        method: "POST",
-        query: input.fresh ? { fresh: "true" } : {},
-      }),
-    onSuccess: async () => {
-      toast.success(
-        "Live Testnet demo complete: attack reproduced, HBAR paid, patch verified.",
-      );
-      await invalidateAll(client);
-    },
-    onError: (error) => toast.error(errorMessage(error)),
-  });
-  const invalidate = async () => invalidateAll(client);
-  return { ...mutation, invalidate };
 }
 
 export type { QueryKey };

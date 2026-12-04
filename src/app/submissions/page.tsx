@@ -47,7 +47,7 @@ export default function SubmissionsPage() {
             setStatus(event.target.value);
             setPage(1);
           }}
-          className={`${inputClass} max-w-[220px]`}
+          className={`${inputClass} max-w-55`}
         >
           {STATUS_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>

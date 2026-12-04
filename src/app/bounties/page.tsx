@@ -54,7 +54,7 @@ export default function BountiesPage() {
             setStatus(event.target.value);
             setPage(1);
           }}
-          className={`${inputClass} max-w-[200px]`}
+          className={`${inputClass} max-w-50`}
         >
           {BOUNTY_FILTERS.map((option) => (
             <option key={option.value} value={option.value}>

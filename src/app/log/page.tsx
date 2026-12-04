@@ -2,10 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ExternalLink, Lock, Radio } from "lucide-react";
+import { ArrowRight, ExternalLink, Lock, Radio } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Pagination } from "@/components/pagination";
-import { Badge, Card, EmptyState, Spinner } from "@/components/ui";
+import {
+  Badge,
+  buttonClass,
+  Card,
+  EmptyState,
+  Spinner,
+} from "@/components/ui";
 import { useLedger, usePublicLog } from "@/lib/hooks";
 import { formatAmount, formatDate, shortId } from "@/lib/format";
 import { useNetwork } from "@/lib/network";
@@ -50,7 +56,7 @@ export default function PublicLogPage() {
         description="Every registration, attack, verdict, payout, and patch is hash-chained and optionally mirrored to Hedera Consensus Service."
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col items-center gap-3 min-[500px]:flex-row min-[500px]:items-center min-[500px]:justify-between">
         <div className="flex rounded-full border border-zinc-300 p-0.5 text-sm font-semibold dark:border-zinc-700">
           <button
             type="button"
@@ -113,6 +119,10 @@ export default function PublicLogPage() {
           <div className="flex flex-col gap-3">
             {log.data?.items.map((entry) => {
               const link = referenceLink(entry);
+              const hcsTxUrl =
+                entry.hederaExplorerUrl && entry.hederaTransactionId
+                  ? entry.hederaExplorerUrl
+                  : null;
               return (
                 <Card key={entry.id} className="flex flex-col gap-2 p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -130,30 +140,51 @@ export default function PublicLogPage() {
                   <p className="text-sm text-zinc-700 dark:text-zinc-300">
                     {entry.summary}
                   </p>
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-500">
+                  <div className="flex flex-col gap-3 text-xs text-zinc-500 min-[500px]:flex-row min-[500px]:items-center min-[500px]:justify-between">
                     <span className="font-mono">
                       hash {shortId(entry.hash, 16)}
                     </span>
-                    <span>HCS {entry.hederaStatus.toLowerCase()}</span>
-                    {entry.hederaExplorerUrl && entry.hederaTransactionId ? (
-                      <a
-                        href={entry.hederaExplorerUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-medium text-emerald-700 hover:underline dark:text-emerald-300"
-                      >
-                        HCS tx
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    ) : null}
-                    {link ? (
-                      <Link
-                        href={link.href}
-                        className="font-medium hover:underline"
-                      >
-                        view {link.label}
-                      </Link>
-                    ) : null}
+                    <div className="flex flex-wrap items-center justify-center gap-2 min-[500px]:justify-end">
+                      {hcsTxUrl ? (
+                        <a
+                          href={hcsTxUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className={buttonClass(
+                            "secondary",
+                            "px-3 py-1.5 text-xs",
+                          )}
+                        >
+                          HCS TX
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled
+                          title="No HCS transaction for this entry"
+                          className={buttonClass(
+                            "secondary",
+                            "px-3 py-1.5 text-xs",
+                          )}
+                        >
+                          HCS TX
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                      {link ? (
+                        <Link
+                          href={link.href}
+                          className={buttonClass(
+                            "secondary",
+                            "px-3 py-1.5 text-xs",
+                          )}
+                        >
+                          View {link.label}
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      ) : null}
+                    </div>
                   </div>
                 </Card>
               );

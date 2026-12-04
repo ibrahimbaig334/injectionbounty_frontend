@@ -141,5 +141,4 @@ export const PUBLIC_LOG_FILTERS = [
   { value: "PATCH_PASSED", label: "Patch passed" },
   { value: "PATCH_FAILED", label: "Patch failed" },
   { value: "BOUNTY_CLOSED", label: "Bounty closed" },
-  { value: "DEMO_COMPLETED", label: "Demo completed" },
 ] as const;

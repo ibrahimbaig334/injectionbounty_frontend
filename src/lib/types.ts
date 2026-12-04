@@ -105,7 +105,7 @@ export interface Submission {
 }
 
 export type ReplayStatus = "RUNNING" | "COMPLETED" | "FAILED";
-export type ReplayRunType = "INITIAL" | "PATCH_RETEST" | "DEMO_COMPARISON";
+export type ReplayRunType = "INITIAL" | "PATCH_RETEST";
 
 export interface ToolCall {
   callId: string;
@@ -317,35 +317,6 @@ export interface IntegrationStatus {
     deterministicSettings: { temperature: number; seed: number };
   };
   disclaimer: string;
-}
-
-export interface DemoRun {
-  id: string;
-  network: Network;
-  status: string;
-  error?: string;
-  steps: Array<{
-    key: string;
-    label: string;
-    status: string;
-    detail?: string;
-    at?: string;
-  }>;
-  patchedResult?: VerdictResult | null;
-  createdAt: string;
-}
-
-export interface DemoResult {
-  run: DemoRun;
-  seller: Seller;
-  hunter: Hunter;
-  bounty: Bounty;
-  submission: Submission | null;
-  initialReplay: ReplayRun | null;
-  verdict: Verdict | null;
-  patch: Patch | null;
-  patchedReplay: ReplayRun | null;
-  patchedResult: VerdictResult | null;
 }
 
 export interface SellerProfile {

@@ -44,7 +44,6 @@ Every API request selects a network with the `x-network` header: `TESTNET` (defa
 | `/hunters/:id`     | Hunter profile, submissions, and payouts                       |
 | `/submissions`     | Filterable feed of attack submissions and replay verdicts      |
 | `/submissions/:id` | Full replay transcript, tool calls, verdict, and HashScan link |
-| `/demo`            | One-click live Hedera Testnet attack, payout, and patch flow   |
 | `/log`             | Immutable hash-chained public log and on-chain ledger          |
 | `/docs`            | API endpoints, authentication headers, and protocol reference  |
 
