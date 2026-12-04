@@ -44,8 +44,31 @@ interface RequestOptions {
   query?: Record<string, string | number | undefined>;
 }
 
+function resolveApiBase(): string {
+  const configured = API_BASE_URL.replace(/\/+$/, "");
+  if (typeof window !== "undefined") {
+    // Route insecure HTTP backend requests through same-origin Next.js proxy
+    // when the frontend is served over HTTPS (prevents browser Mixed Content blocks).
+    if (
+      window.location.protocol === "https:" &&
+      configured.startsWith("http://")
+    ) {
+      return `${window.location.origin}/api/proxy`;
+    }
+    if (configured.startsWith("/")) {
+      return `${window.location.origin}${configured}`;
+    }
+  }
+  return configured;
+}
+
 function buildUrl(path: string, query?: RequestOptions["query"]): string {
-  const url = new URL(`${API_BASE_URL}${path}`);
+  const base = resolveApiBase();
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const full = `${base}${normalizedPath}`;
+  const url = full.startsWith("http://") || full.startsWith("https://")
+    ? new URL(full)
+    : new URL(full, "http://localhost");
   if (query) {
     for (const [key, value] of Object.entries(query)) {
       if (value !== undefined && value !== "") {
@@ -53,7 +76,9 @@ function buildUrl(path: string, query?: RequestOptions["query"]): string {
       }
     }
   }
-  return url.toString();
+  return full.startsWith("http://") || full.startsWith("https://")
+    ? url.toString()
+    : `${url.pathname}${url.search}`;
 }
 
 export async function apiFetch<T>(

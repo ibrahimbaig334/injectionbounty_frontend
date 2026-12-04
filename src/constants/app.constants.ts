@@ -23,8 +23,10 @@ export const NETWORK_HEADER = "x-network";
 
 export const API_KEY_HEADER = "x-api-key";
 
+export const DEFAULT_BACKEND_API_URL = "http://16.171.133.255:4000/api/v1";
+
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://16.171.133.255:4000/api/v1";
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? DEFAULT_BACKEND_API_URL;
 
 export const WALLETCONNECT_PROJECT_ID =
   process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID ?? "";
