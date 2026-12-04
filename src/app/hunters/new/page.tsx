@@ -89,7 +89,7 @@ export default function NewHunterPage() {
                 className={buttonClass("secondary", "px-3 py-1.5 text-xs")}
               >
                 <Wallet className="h-3.5 w-3.5" />
-                Connect MetaMask
+                Connect Wallet
               </button>
             ) : null}
           </div>

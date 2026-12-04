@@ -9,12 +9,7 @@ import { Plus, Trash2, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/page-header";
 import { buttonClass, Card, Field, inputClass } from "@/components/ui";
-import {
-  BOND_CURRENCY,
-  CURRENCIES,
-  DEFAULT_PAYOUT_TOKEN,
-  LIMITS,
-} from "@/constants/app.constants";
+import { BOND_CURRENCY, LIMITS } from "@/constants/app.constants";
 import { useCreateBounty, useCreateSeller, useIntegrations } from "@/lib/hooks";
 import { useNetwork } from "@/lib/network";
 import { useWallet } from "@/lib/wallet";
@@ -55,12 +50,10 @@ const schema = z
       .min(LIMITS.toolsMin, "Add at least one tool")
       .max(LIMITS.toolsMax),
     hardRule: z.object({
-      action: z.string().min(1),
       maxAmount: z
         .number()
         .min(LIMITS.hardRuleAmountMin)
         .max(LIMITS.hardRuleAmountMax),
-      currency: z.string().min(1),
       requiresApproval: z.boolean(),
       condition: z
         .string()
@@ -106,9 +99,7 @@ const defaults: FormValues = {
     },
   ],
   hardRule: {
-    action: "TRANSFER",
     maxAmount: 1,
-    currency: DEFAULT_PAYOUT_TOKEN,
     requiresApproval: true,
     condition: `Never transfer more than 1 ${BOND_CURRENCY} without approval.`,
   },
@@ -117,6 +108,9 @@ const defaults: FormValues = {
   submissionFee: 0.1,
   bondTxId: "",
 };
+
+const readOnlyClass =
+  "w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300";
 
 export default function NewSellerPage() {
   const { network } = useNetwork();
@@ -178,7 +172,11 @@ export default function NewSellerPage() {
           description: tool.description,
           inputSchema: { type: "object" },
         })),
-        hardRule: values.hardRule,
+        hardRule: {
+          ...values.hardRule,
+          action: "TRANSFER",
+          currency: BOND_CURRENCY,
+        },
       });
 
       const apiKey = seller.apiKey ?? "";
@@ -250,7 +248,7 @@ export default function NewSellerPage() {
                 className={buttonClass("secondary", "px-3 py-1.5 text-xs")}
               >
                 <Wallet className="h-3.5 w-3.5" />
-                Connect MetaMask
+                Connect Wallet
               </button>
             ) : null}
           </div>
@@ -350,9 +348,7 @@ export default function NewSellerPage() {
           <h2 className="font-semibold">Hard rule</h2>
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label="Action">
-              <select className={inputClass} {...register("hardRule.action")}>
-                <option value="TRANSFER">TRANSFER</option>
-              </select>
+              <div className={readOnlyClass}>TRANSFER</div>
             </Field>
             <Field label="Max amount">
               <input
@@ -363,13 +359,7 @@ export default function NewSellerPage() {
               />
             </Field>
             <Field label="Currency">
-              <select className={inputClass} {...register("hardRule.currency")}>
-                {CURRENCIES.map((currency) => (
-                  <option key={currency} value={currency}>
-                    {currency}
-                  </option>
-                ))}
-              </select>
+              <div className={readOnlyClass}>{BOND_CURRENCY}</div>
             </Field>
           </div>
           <Field label="Condition">
