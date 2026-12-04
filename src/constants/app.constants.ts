@@ -24,7 +24,8 @@ export const NETWORK_HEADER = "x-network";
 export const API_KEY_HEADER = "x-api-key";
 
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000/api/v1";
+  process.env.NEXT_PUBLIC_API_BASE_URL ??
+  "https://injectionbounty-backend.onrender.com/api/v1";
 
 export const WALLETCONNECT_PROJECT_ID =
   process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID ?? "";
