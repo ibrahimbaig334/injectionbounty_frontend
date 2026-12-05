@@ -14,6 +14,7 @@ import { PageHeader } from "@/components/page-header";
 import { TranscriptView } from "@/components/transcript-view";
 import {
   Badge,
+  buttonClass,
   Card,
   EmptyState,
   SectionTitle,
@@ -44,7 +45,7 @@ export default function SubmissionPage() {
         <div className="mt-4">
           <Link
             href="/bounties"
-            className="text-sm font-medium hover:underline"
+            className={buttonClass("secondary", "px-3 py-1.5 text-xs")}
           >
             Back to bounties
           </Link>
@@ -95,7 +96,7 @@ export default function SubmissionPage() {
             {hunter ? (
               <Link
                 href={`/hunters/${hunter.id}`}
-                className="text-sm font-medium hover:underline"
+                className={buttonClass("secondary", "px-3 py-1.5 text-xs")}
               >
                 Hunter profile
               </Link>
@@ -309,12 +310,14 @@ export default function SubmissionPage() {
               the sandbox reproduces a hard-rule violation.
             </p>
             {bounty ? (
-              <Link
-                href={`/bounties/${bounty.id}`}
-                className="text-sm font-medium hover:underline"
-              >
-                View bounty and bond
-              </Link>
+              <div>
+                <Link
+                  href={`/bounties/${bounty.id}`}
+                  className={buttonClass("secondary", "px-3 py-1.5 text-xs")}
+                >
+                  View bounty and bond
+                </Link>
+              </div>
             ) : null}
           </Card>
         </div>

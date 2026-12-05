@@ -42,7 +42,7 @@ export default function HunterProfilePage() {
         <div className="mt-4">
           <Link
             href="/bounties"
-            className="text-sm font-medium hover:underline"
+            className={buttonClass("secondary", "px-3 py-1.5 text-xs")}
           >
             Back to bounties
           </Link>
