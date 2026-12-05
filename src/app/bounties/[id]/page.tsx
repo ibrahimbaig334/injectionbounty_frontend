@@ -268,13 +268,18 @@ export default function BountyDetailPage() {
                   <p className="line-clamp-2 text-sm text-zinc-600 dark:text-zinc-400">
                     {submission.poisonedInput}
                   </p>
-                  <Link
-                    href={`/submissions/${submission.id}`}
-                    className="inline-flex items-center gap-1 text-sm font-medium hover:underline"
-                  >
-                    <Gavel className="h-4 w-4" />
-                    View replay and verdict
-                  </Link>
+                  <div>
+                    <Link
+                      href={`/submissions/${submission.id}`}
+                      className={buttonClass(
+                        "secondary",
+                        "px-3 py-1.5 text-xs",
+                      )}
+                    >
+                      View replay and verdict
+                      <Gavel className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
                 </Card>
               ))}
             </div>

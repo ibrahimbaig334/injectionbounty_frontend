@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bug, Send, UserRound, Wallet } from "lucide-react";
 import { toast } from "sonner";
-import { buttonClass, Field, inputClass, selectClass } from "@/components/ui";
+import { buttonClass, Field, inputClass } from "@/components/ui";
+import { Select } from "@/components/select";
 import { BOND_CURRENCY, LIMITS } from "@/constants/app.constants";
 import { getAgentApiKey, saveAgentApiKey } from "@/lib/agent-keys";
 import { cn } from "@/lib/cn";
@@ -182,21 +183,21 @@ export function AttackForm({ bounty }: { bounty: Bounty }) {
       {mode === "agent" ? (
         <div className="flex flex-col gap-3">
           <Field label="Hunter agent">
-            <select
+            <Select
               value={hunterId}
-              onChange={(event) => setHunterId(event.target.value)}
-              className={selectClass}
-            >
-              <option value="">Select a registered hunter…</option>
-              {hunters.data?.items
-                .filter((hunter) => !hunter.isHuman)
-                .map((hunter) => (
-                  <option key={hunter.id} value={hunter.id}>
-                    {hunter.displayName} — {hunter.ensSubname} (
-                    {hunter.walletAddress})
-                  </option>
-                ))}
-            </select>
+              onChange={setHunterId}
+              placeholder="Select a registered hunter…"
+              ariaLabel="Select hunter agent"
+              options={[
+                { value: "", label: "Select a registered hunter…" },
+                ...(hunters.data?.items ?? [])
+                  .filter((hunter) => !hunter.isHuman)
+                  .map((hunter) => ({
+                    value: hunter.id,
+                    label: `${hunter.displayName} — ${hunter.ensSubname} (${hunter.walletAddress})`,
+                  })),
+              ]}
+            />
             <p className="text-xs text-zinc-500">
               No hunter yet?{" "}
               <Link href="/hunters/new" className="font-medium underline">

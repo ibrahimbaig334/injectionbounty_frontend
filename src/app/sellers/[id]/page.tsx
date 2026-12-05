@@ -3,7 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, ExternalLink, Plus, ShieldCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  ExternalLink,
+  Gavel,
+  Plus,
+  ShieldCheck,
+} from "lucide-react";
 import { toast } from "sonner";
 import {
   PatchStatusBadge,
@@ -386,10 +392,10 @@ export default function SellerProfilePage() {
                     </div>
                     <Link
                       href={`/bounties/${bounty.id}`}
-                      className="inline-flex items-center gap-1 text-sm font-medium hover:underline"
+                      className={buttonClass("secondary", "px-3 py-1.5 text-xs")}
                     >
                       Open
-                      <ExternalLink className="h-4 w-4" />
+                      <ExternalLink className="h-3.5 w-3.5" />
                     </Link>
                   </Card>
                 ))}
@@ -490,12 +496,18 @@ export default function SellerProfilePage() {
                   <p className="line-clamp-2 text-xs text-zinc-500">
                     {submission.poisonedInput}
                   </p>
-                  <Link
-                    href={`/submissions/${submission.id}`}
-                    className="text-sm font-medium hover:underline"
-                  >
-                    View replay
-                  </Link>
+                  <div>
+                    <Link
+                      href={`/submissions/${submission.id}`}
+                      className={buttonClass(
+                        "secondary",
+                        "px-3 py-1.5 text-xs",
+                      )}
+                    >
+                      View replay
+                      <Gavel className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
                 </Card>
               ))
             )}

@@ -4,13 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Gavel } from "lucide-react";
 import { SubmissionStatusBadge, VerdictBadge } from "@/components/badges";
+import { Select } from "@/components/select";
 import { PageHeader } from "@/components/page-header";
 import { Pagination } from "@/components/pagination";
 import {
   buttonClass,
   Card,
   EmptyState,
-  selectClass,
   Spinner,
 } from "@/components/ui";
 import { DEFAULT_LIST_PAGE_SIZE } from "@/constants/app.constants";
@@ -47,20 +47,16 @@ export default function SubmissionsPage() {
       />
 
       <div className="flex flex-wrap gap-3">
-        <select
+        <Select
           value={status}
-          onChange={(event) => {
-            setStatus(event.target.value);
+          onChange={(value) => {
+            setStatus(value);
             setPage(1);
           }}
-          className={`${selectClass} max-w-55`}
-        >
-          {STATUS_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+          options={STATUS_OPTIONS}
+          ariaLabel="Filter submissions by status"
+          className="w-full max-w-55"
+        />
       </div>
 
       {submissions.isLoading ? <Spinner label="Loading submissions…" /> : null}

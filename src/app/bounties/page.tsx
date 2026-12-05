@@ -4,13 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { BountyCard } from "@/components/bounty-card";
+import { Select } from "@/components/select";
 import { PageHeader } from "@/components/page-header";
 import { Pagination } from "@/components/pagination";
 import {
   buttonClass,
   EmptyState,
   inputClass,
-  selectClass,
   Spinner,
 } from "@/components/ui";
 import { BOUNTY_FILTERS } from "@/constants/app.constants";
@@ -54,20 +54,16 @@ export default function BountiesPage() {
           placeholder="Search seller or ENS name"
           className={`${inputClass} max-w-xs`}
         />
-        <select
+        <Select
           value={status}
-          onChange={(event) => {
-            setStatus(event.target.value);
+          onChange={(value) => {
+            setStatus(value);
             setPage(1);
           }}
-          className={`${selectClass} max-w-50`}
-        >
-          {BOUNTY_FILTERS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+          options={BOUNTY_FILTERS}
+          ariaLabel="Filter bounties by status"
+          className="w-full max-w-50"
+        />
       </div>
 
       {bounties.isLoading ? <Spinner label="Loading bounties…" /> : null}

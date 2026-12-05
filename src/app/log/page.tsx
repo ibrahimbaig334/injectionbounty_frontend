@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, ExternalLink, Lock, Radio } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Pagination } from "@/components/pagination";
+import { Select } from "@/components/select";
 import { Badge, buttonClass, Card, EmptyState, Spinner } from "@/components/ui";
 import { useLedger, usePublicLog } from "@/lib/hooks";
 import { formatAmount, formatDate, shortId } from "@/lib/format";
@@ -87,20 +88,16 @@ export default function PublicLogPage() {
         </div>
 
         {tab === "log" ? (
-          <select
+          <Select
             value={type}
-            onChange={(event) => {
-              setType(event.target.value);
+            onChange={(value) => {
+              setType(value);
               setPage(1);
             }}
-            className="select-field rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
-          >
-            {PUBLIC_LOG_FILTERS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            options={PUBLIC_LOG_FILTERS}
+            ariaLabel="Filter public log by event type"
+            className="w-full max-w-60 min-[500px]:w-60"
+          />
         ) : null}
       </div>
 
