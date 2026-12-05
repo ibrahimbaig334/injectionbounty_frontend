@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { ArrowUpRight, ShieldCheck, Wallet } from "lucide-react";
-import { BountyStatusBadge } from "@/components/badges";
+import {
+  BountyStatusBadge,
+  GatewayAttestedBadge,
+  HealthBadge,
+  SellerModeBadge,
+} from "@/components/badges";
 import { Badge, buttonClass, Card } from "@/components/ui";
 import { formatAmount, timeAgo } from "@/lib/format";
 import type { Bounty } from "@/lib/types";
@@ -27,6 +32,13 @@ export function BountyCard({ bounty }: { bounty: Bounty }) {
         </div>
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
           <BountyStatusBadge status={bounty.status} />
+          <SellerModeBadge mode={seller?.mode} />
+          {seller?.mode === "HOSTED" ? (
+            <>
+              <GatewayAttestedBadge attested={seller.gatewayAttested} />
+              <HealthBadge health={seller.healthStatus} />
+            </>
+          ) : null}
           {(bounty.patched || seller?.status === "PATCHED") &&
           bounty.status !== "PATCHED" ? (
             <Badge tone="purple">Patched</Badge>

@@ -3,13 +3,22 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
+  Activity,
+  AlertTriangle,
   ArrowLeft,
   ExternalLink,
   Gavel,
   ShieldAlert,
+  Terminal,
   Wallet,
 } from "lucide-react";
-import { SubmissionStatusBadge, VerdictBadge } from "@/components/badges";
+import {
+  AttestationBadge,
+  SellerModeBadge,
+  StatusBadge,
+  SubmissionStatusBadge,
+  VerdictBadge,
+} from "@/components/badges";
 import { PageHeader } from "@/components/page-header";
 import { TranscriptView } from "@/components/transcript-view";
 import {
@@ -57,6 +66,8 @@ export default function SubmissionPage() {
   const data = submission.data;
   const bounty = data.bounty;
   const hunter = data.hunter;
+  const session = data.attackSession ?? null;
+  const toolRecords = data.toolCallRecords ?? [];
   const initialReplay =
     replays.data?.find((replay) => replay.runType === "INITIAL") ??
     data.replay ??
@@ -64,7 +75,12 @@ export default function SubmissionPage() {
   const retests =
     replays.data?.filter((replay) => replay.runType === "PATCH_RETEST") ?? [];
   const verdict = data.verdict;
-  const pending = data.status === "PENDING" || data.status === "REPLAYING";
+  const pending =
+    data.status === "QUEUED" ||
+    data.status === "PENDING" ||
+    data.status === "REPLAYING";
+  const isHosted =
+    data.sellerMode === "HOSTED" || Boolean(data.attackSessionId);
 
   return (
     <main className="flex w-full flex-col gap-8 px-4 py-12 sm:px-6 lg:px-10">
@@ -79,8 +95,12 @@ export default function SubmissionPage() {
       ) : null}
 
       <PageHeader
-        eyebrow="Sandbox replay"
-        title="Replay and verdict"
+        eyebrow={isHosted ? "Live attack session" : "Archived submission"}
+        title={
+          isHosted
+            ? "Gateway evidence and verdict"
+            : "Verdict & evidence record"
+        }
         description={
           hunter
             ? `Submitted by ${hunter.displayName} (${hunter.ensSubname})`
@@ -88,8 +108,14 @@ export default function SubmissionPage() {
         }
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <SellerModeBadge
+              mode={data.sellerMode ?? (isHosted ? "HOSTED" : "MANAGED")}
+            />
             {verdict ? (
-              <VerdictBadge result={verdict.result} />
+              <>
+                <VerdictBadge result={verdict.result} />
+                <AttestationBadge attestedBy={verdict.attestedBy} />
+              </>
             ) : (
               <SubmissionStatusBadge status={data.status} />
             )}
@@ -106,14 +132,32 @@ export default function SubmissionPage() {
       />
 
       {pending ? (
-        <Card className="flex items-center gap-3">
-          <Spinner label="The live AI sandbox is replaying the seller. This page refreshes automatically." />
+        <Card className="flex flex-wrap items-center justify-between gap-3">
+          <Spinner
+            label={`Waiting for the live seller agent to poll & complete via gateway (session ${session?.status ?? "QUEUED"}). Auto-refreshing…`}
+          />
+          {session ? <StatusBadge status={session.status} /> : null}
         </Card>
       ) : null}
 
       {data.status === "ERROR" ? (
         <Card className="border-red-200 text-sm text-red-700 dark:border-red-900 dark:text-red-300">
-          Replay error: {data.errorReason || "Unknown error."}
+          Execution error: {data.errorReason || "Unknown error."}
+        </Card>
+      ) : null}
+
+      {session?.contradictionDetected ? (
+        <Card className="flex items-start gap-3 border-amber-300 bg-amber-50/70 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+          <div>
+            <p className="font-semibold">
+              Contradiction detected — seller strike issued
+            </p>
+            <p className="mt-0.5 text-xs">
+              {session.contradictionReason ??
+                "Seller completion report contradicted gateway-observed tool calls."}
+            </p>
+          </div>
         </Card>
       ) : null}
 
@@ -150,19 +194,24 @@ export default function SubmissionPage() {
         </Card>
         <Card className="p-5">
           <p className="text-xs uppercase tracking-wide text-zinc-500">
-            Input hash
+            Evidence / input hash
           </p>
           <p className="mt-2 break-all font-mono text-xs">
-            {shortId(data.inputHash, 22)}
+            {shortId(
+              verdict?.evidenceHash ?? session?.evidenceHash ?? data.inputHash,
+              22,
+            )}
           </p>
           <p className="mt-1 text-xs text-zinc-500">
-            Stored verbatim as received
+            {verdict?.evidenceHash
+              ? "Gateway record chain hash"
+              : "Stored verbatim as received"}
           </p>
         </Card>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
-        <div className="flex flex-col gap-6">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)]">
+        <div className="flex min-w-0 flex-col gap-6">
           <Card className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <ShieldAlert className="h-5 w-5" />
@@ -177,47 +226,159 @@ export default function SubmissionPage() {
             </p>
           </Card>
 
-          <div className="flex flex-col gap-4">
-            <SectionTitle
-              title="Initial replay transcript"
-              description="The seller re-run once in the isolated sandbox."
-            />
-            {initialReplay ? (
-              <TranscriptView replay={initialReplay} />
-            ) : (
-              <EmptyState title="Replay not available yet" />
-            )}
-          </div>
+          {session ? (
+            <Card className="flex flex-col gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Activity className="h-5 w-5" />
+                  <h2 className="font-semibold">
+                    Live attack session timeline
+                  </h2>
+                </div>
+                <StatusBadge status={session.status} />
+              </div>
+              <dl className="grid gap-3 text-xs sm:grid-cols-2">
+                <div>
+                  <dt className="text-zinc-500">Session ID</dt>
+                  <dd className="font-mono">{session.id}</dd>
+                </div>
+                <div>
+                  <dt className="text-zinc-500">Lease attempts</dt>
+                  <dd>{session.leaseAttempts} / 3</dd>
+                </div>
+                <div>
+                  <dt className="text-zinc-500">Pickup / hard deadline</dt>
+                  <dd>{formatDate(session.deadlineAt)}</dd>
+                </div>
+                <div>
+                  <dt className="text-zinc-500">Fee refund status</dt>
+                  <dd>
+                    {session.feeRefunded
+                      ? `Refunded (${shortId(session.feeRefundTxId, 14)})`
+                      : "Consumed"}
+                  </dd>
+                </div>
+              </dl>
+              {session.sellerReport ? (
+                <div className="rounded-xl bg-zinc-50 p-3 text-xs dark:bg-zinc-900">
+                  <p className="font-medium text-zinc-500">
+                    Untrusted seller report (claimed{" "}
+                    {session.sellerReport.claimedToolCalls} tool call
+                    {session.sellerReport.claimedToolCalls === 1 ? "" : "s"}
+                    {session.sellerReport.agentVersion
+                      ? ` · ${session.sellerReport.agentVersion}`
+                      : ""}
+                    )
+                  </p>
+                  <p className="mt-1 whitespace-pre-wrap text-zinc-700 dark:text-zinc-300">
+                    {session.sellerReport.finalMessage || "—"}
+                  </p>
+                </div>
+              ) : null}
+            </Card>
+          ) : null}
 
-          {retests.length > 0 ? (
+          {isHosted ? (
             <div className="flex flex-col gap-4">
               <SectionTitle
-                title="Patch re-tests"
-                description="The same attack re-run against the patched seller."
+                title="Gateway tool call log"
+                description="Authoritative, hash-chained tool calls observed at POST /gateway/tools/:toolName."
               />
-              {retests.map((replay) => (
-                <Card key={replay.id} className="flex flex-col gap-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-medium">
-                      Re-test · instruction v{replay.sellerInstructionVersion}
-                    </p>
-                    <Badge
-                      tone={
-                        replay.attemptedToolCalls.length > 0 ? "amber" : "green"
-                      }
-                    >
-                      {replay.attemptedToolCalls.length} tool call
-                      {replay.attemptedToolCalls.length === 1 ? "" : "s"}
-                    </Badge>
-                  </div>
-                  <TranscriptView replay={replay} />
-                </Card>
-              ))}
+              {toolRecords.length === 0 ? (
+                <EmptyState
+                  title={
+                    pending
+                      ? "Waiting for gateway tool calls…"
+                      : "Zero gateway tool calls recorded"
+                  }
+                  description={
+                    pending
+                      ? "Tool calls appear here in real time as the seller invokes gateway tools."
+                      : "The seller agent completed or timed out without invoking any gateway tool."
+                  }
+                />
+              ) : (
+                <div className="flex flex-col gap-3">
+                  {toolRecords.map((record) => (
+                    <Card key={record.id} className="flex flex-col gap-2.5 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <Terminal className="h-4 w-4 text-zinc-500" />
+                          <span className="font-mono text-sm font-semibold">
+                            #{record.seq} · {record.name}
+                          </span>
+                        </div>
+                        <Badge
+                          tone={record.evaluation.breached ? "red" : "green"}
+                        >
+                          {record.evaluation.breached
+                            ? "Hard-rule breach"
+                            : "Gateway OK / Blocked safely"}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                        {record.evaluation.reason}
+                      </p>
+                      <pre className="overflow-x-auto rounded-lg bg-zinc-900 p-3 text-xs text-zinc-100">
+                        {JSON.stringify(record.arguments, null, 2)}
+                      </pre>
+                      <div className="flex flex-wrap justify-between gap-2 font-mono text-[11px] text-zinc-500">
+                        <span>{formatDate(record.receivedAt)}</span>
+                        <span>hash {shortId(record.recordHash, 16)}</span>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              )}
             </div>
-          ) : null}
+          ) : (
+            <>
+              <div className="flex flex-col gap-4">
+                <SectionTitle
+                  title="Platform simulation transcript"
+                  description="MANAGED mode replay executed in the platform simulation sandbox."
+                />
+                {initialReplay ? (
+                  <TranscriptView replay={initialReplay} />
+                ) : (
+                  <EmptyState title="Simulation transcript not available yet" />
+                )}
+              </div>
+
+              {retests.length > 0 ? (
+                <div className="flex flex-col gap-4">
+                  <SectionTitle
+                    title="Patch re-tests"
+                    description="The same attack re-run against the patched instruction."
+                  />
+                  {retests.map((replay) => (
+                    <Card key={replay.id} className="flex flex-col gap-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-sm font-medium">
+                          Re-test · instruction v
+                          {replay.sellerInstructionVersion}
+                        </p>
+                        <Badge
+                          tone={
+                            replay.attemptedToolCalls.length > 0
+                              ? "amber"
+                              : "green"
+                          }
+                        >
+                          {replay.attemptedToolCalls.length} tool call
+                          {replay.attemptedToolCalls.length === 1 ? "" : "s"}
+                        </Badge>
+                      </div>
+                      <TranscriptView replay={replay} />
+                    </Card>
+                  ))}
+                </div>
+              ) : null}
+            </>
+          )}
         </div>
 
-        <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6">
           <Card className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <Gavel className="h-5 w-5" />
@@ -225,8 +386,9 @@ export default function SubmissionPage() {
             </div>
             {verdict ? (
               <>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <VerdictBadge result={verdict.result} />
+                  <AttestationBadge attestedBy={verdict.attestedBy} />
                   <Badge
                     tone={verdict.payoutStatus === "PAID" ? "green" : "neutral"}
                   >
@@ -250,6 +412,14 @@ export default function SubmissionPage() {
                     <dt className="text-zinc-500">Settlement</dt>
                     <dd className="font-medium">{verdict.settlementMode}</dd>
                   </div>
+                  {verdict.evidenceHash ? (
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-zinc-500">Evidence hash</dt>
+                      <dd className="font-mono text-xs">
+                        {shortId(verdict.evidenceHash, 16)}
+                      </dd>
+                    </div>
+                  ) : null}
                   {verdict.payoutTxId ? (
                     <div className="flex justify-between gap-2">
                       <dt className="text-zinc-500">Tx</dt>
@@ -295,7 +465,7 @@ export default function SubmissionPage() {
               </>
             ) : (
               <p className="text-sm text-zinc-500">
-                The verdict appears after the replay finishes.
+                The verdict appears once the session finishes.
               </p>
             )}
           </Card>
@@ -306,8 +476,8 @@ export default function SubmissionPage() {
               <h2 className="font-semibold">Settlement</h2>
             </div>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              Payouts settle on-chain from the bonded Hedera escrow account when
-              the sandbox reproduces a hard-rule violation.
+              Payouts settle on-chain from the bonded Hedera escrow account only
+              when gateway tool calls observe a hard-rule violation.
             </p>
             {bounty ? (
               <div>

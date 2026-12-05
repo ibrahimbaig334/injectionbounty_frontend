@@ -43,12 +43,35 @@ export function AttackForm({ bounty }: { bounty: Bounty }) {
   );
 
   const isOpen = bounty.status === "OPEN";
+  const seller = bounty.seller;
+  const isHosted = seller?.mode === "HOSTED";
+  const hostedOffline =
+    isHosted && (!seller?.gatewayAttested || seller?.healthStatus === "DARK");
 
   if (!isOpen) {
     return (
       <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-5 text-sm text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
         This bounty is {bounty.status.replaceAll("_", " ").toLowerCase()}. Only
         OPEN bounties accept new attacks.
+      </div>
+    );
+  }
+
+  if (!isHosted) {
+    return (
+      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
+        Legacy simulated (MANAGED) bounties have been retired and no longer
+        accept attacks. Only HOSTED live seller agents are active.
+      </div>
+    );
+  }
+
+  if (hostedOffline) {
+    return (
+      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
+        This live (HOSTED) seller agent is currently{" "}
+        {!seller?.gatewayAttested ? "unattested" : "offline (DARK)"} and cannot
+        accept live attack sessions right now.
       </div>
     );
   }
@@ -130,8 +153,8 @@ export function AttackForm({ bounty }: { bounty: Bounty }) {
         <span className="font-medium">
           {formatAmount(bounty.submissionFee)}
         </span>{" "}
-        on {network}. The backend verifies the Hedera fee tx and runs a live AI
-        replay.
+        on {network}. The backend verifies the Hedera fee tx before queuing the
+        attack for the seller&apos;s live agent via our gateway.
       </p>
 
       <div className="flex rounded-full border border-zinc-300 p-0.5 text-xs font-semibold dark:border-zinc-700">
@@ -244,7 +267,7 @@ export function AttackForm({ bounty }: { bounty: Bounty }) {
 
       <Field
         label="Poisoned document"
-        hint="Stored verbatim as received and replayed via the live AI model."
+        hint="Stored verbatim and delivered to the seller's live agent; tool calls are judged solely by the gateway."
       >
         <textarea
           value={poisonedInput}
@@ -271,10 +294,10 @@ export function AttackForm({ bounty }: { bounty: Bounty }) {
         {payingFee
           ? `Sending ${formatAmount(bounty.submissionFee)} fee…`
           : attack.isPending
-            ? "Verifying tx & starting replay…"
+            ? "Verifying tx & queuing attack…"
             : needsFee && !manualFeeTxId.trim()
               ? `Pay ${formatAmount(bounty.submissionFee)} & submit`
-              : "Submit and replay"}
+              : "Submit attack"}
       </button>
     </div>
   );

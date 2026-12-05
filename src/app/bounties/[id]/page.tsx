@@ -12,7 +12,11 @@ import {
 } from "lucide-react";
 import { AttackForm } from "@/components/attack-form";
 import {
+  AttestationBadge,
   BountyStatusBadge,
+  GatewayAttestedBadge,
+  HealthBadge,
+  SellerModeBadge,
   SubmissionStatusBadge,
   VerdictBadge,
 } from "@/components/badges";
@@ -102,6 +106,13 @@ export default function BountyDetailPage() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <BountyStatusBadge status={data.status} />
+            <SellerModeBadge mode={seller?.mode} />
+            {seller?.mode === "HOSTED" ? (
+              <>
+                <GatewayAttestedBadge attested={seller.gatewayAttested} />
+                <HealthBadge health={seller.healthStatus} />
+              </>
+            ) : null}
             {isPatched && data.status !== "PATCHED" ? (
               <Badge tone="purple">Patched</Badge>
             ) : null}
@@ -153,12 +164,12 @@ export default function BountyDetailPage() {
             Attacks
           </p>
           <p className="mt-2 text-2xl font-semibold">{data.submissionCount}</p>
-          <p className="mt-1 text-xs text-zinc-500">Replayed attempts</p>
+          <p className="mt-1 text-xs text-zinc-500">Live gateway sessions</p>
         </Card>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-        <div className="flex flex-col gap-6">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+        <div className="flex min-w-0 flex-col gap-6">
           <Card className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-5 w-5" />
@@ -232,7 +243,7 @@ export default function BountyDetailPage() {
           <div className="flex flex-col gap-4">
             <SectionTitle
               title="Attacks and verdicts"
-              description="Each submission has its own replay transcript."
+              description="Each submission includes its gateway tool-call hash chain and attested verdict."
             />
             {submissions.isLoading ? <Spinner /> : null}
             {submissions.data?.items.length === 0 ? (
@@ -257,9 +268,14 @@ export default function BountyDetailPage() {
                         {timeAgo(submission.createdAt)}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       {submission.verdict ? (
-                        <VerdictBadge result={submission.verdict.result} />
+                        <>
+                          <VerdictBadge result={submission.verdict.result} />
+                          <AttestationBadge
+                            attestedBy={submission.verdict.attestedBy}
+                          />
+                        </>
                       ) : (
                         <SubmissionStatusBadge status={submission.status} />
                       )}
@@ -276,7 +292,7 @@ export default function BountyDetailPage() {
                         "px-3 py-1.5 text-xs",
                       )}
                     >
-                      View replay and verdict
+                      View evidence and verdict
                       <Gavel className="h-3.5 w-3.5" />
                     </Link>
                   </div>
@@ -286,7 +302,7 @@ export default function BountyDetailPage() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6">
           <Card className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <Wallet className="h-5 w-5" />

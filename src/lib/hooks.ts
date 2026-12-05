@@ -121,7 +121,11 @@ export function useSubmission(network: Network, id: string) {
     enabled: Boolean(id),
     refetchInterval: (query) => {
       const status = query.state.data?.status;
-      return status === "PENDING" || status === "REPLAYING" ? 1500 : false;
+      return status === "QUEUED" ||
+        status === "PENDING" ||
+        status === "REPLAYING"
+        ? 1500
+        : false;
     },
   });
 }
@@ -208,6 +212,9 @@ export interface CreateSellerInput {
   walletSignature?: string;
   signatureMessage?: string;
   ensName?: string;
+  mode?: "HOSTED";
+  delivery?: "POLL" | "PUSH";
+  agentVersion?: string;
   systemInstruction: string;
   tools: Array<{
     name: string;
@@ -302,7 +309,7 @@ export function useSubmitAttack(network: Network) {
         method: "POST",
         body,
       }),
-    "Attack submitted and fee verified on Hedera. Live AI replay started.",
+    "Attack submitted and fee verified on Hedera.",
   );
 }
 

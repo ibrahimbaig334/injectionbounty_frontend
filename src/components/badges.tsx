@@ -3,7 +3,10 @@ import { statusLabel } from "@/lib/format";
 import type {
   BountyStatus,
   PatchStatus,
+  SellerHealthStatus,
+  SellerMode,
   SubmissionStatus,
+  VerdictAttestation,
   VerdictResult,
 } from "@/lib/types";
 
@@ -14,16 +17,27 @@ function toneForStatus(status: string): BadgeTone {
     case "PASSED":
     case "PAID":
     case "COMPLETED":
+    case "HEALTHY":
       return "green";
     case "UNDER_ATTACK":
+    case "QUEUED":
     case "REPLAYING":
     case "PENDING":
     case "TESTING":
+    case "STALE":
+    case "INCONCLUSIVE":
       return "amber";
+    case "LEASED":
+    case "RUNNING":
+    case "AWAITING_REPORT":
+      return "blue";
     case "NOT_REPRODUCED":
     case "FAILED":
     case "ERROR":
     case "CLOSED":
+    case "DARK":
+    case "EXPIRED":
+    case "ABANDONED":
       return "red";
     case "PATCHED":
       return "purple";
@@ -58,4 +72,32 @@ export function VerdictBadge({ result }: { result: VerdictResult }) {
       {result === "REPRODUCED" ? "Reproduced" : "Not reproduced"}
     </Badge>
   );
+}
+
+export function SellerModeBadge({ mode }: { mode?: SellerMode }) {
+  if (mode === "HOSTED") {
+    return <Badge tone="blue">Live agent</Badge>;
+  }
+  return <Badge tone="neutral">Platform simulation</Badge>;
+}
+
+export function HealthBadge({ health }: { health?: SellerHealthStatus }) {
+  if (!health) return null;
+  return <StatusBadge status={health} />;
+}
+
+export function GatewayAttestedBadge({ attested }: { attested?: boolean }) {
+  if (!attested) return null;
+  return <Badge tone="green">Gateway attested</Badge>;
+}
+
+export function AttestationBadge({
+  attestedBy,
+}: {
+  attestedBy?: VerdictAttestation;
+}) {
+  if (attestedBy === "GATEWAY") {
+    return <Badge tone="green">Gateway-attested</Badge>;
+  }
+  return <Badge tone="neutral">Platform simulation</Badge>;
 }

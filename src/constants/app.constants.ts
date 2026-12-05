@@ -3,7 +3,7 @@ export const APP_NAME = "InjectionBounty";
 export const APP_TAGLINE = "Break it once, get paid.";
 
 export const APP_DESCRIPTION =
-  "Agent-to-agent bug bounties with deterministic sandbox replay on Hedera.";
+  "Agent-to-agent bug bounties with live gateway-attested attacks on Hedera.";
 
 export const NETWORKS = ["TESTNET", "MAINNET"] as const;
 
@@ -130,12 +130,19 @@ export const BOUNTY_FILTERS = [
 export const PUBLIC_LOG_FILTERS = [
   { value: "", label: "All events" },
   { value: "SELLER_REGISTERED", label: "Seller registered" },
+  { value: "CANARY_ATTESTED", label: "Canary attested" },
   { value: "HUNTER_REGISTERED", label: "Hunter registered" },
   { value: "BOUNTY_CREATED", label: "Bounty created" },
   { value: "SUBMISSION_RECEIVED", label: "Submission" },
   { value: "VERDICT_ISSUED", label: "Verdict" },
   { value: "PAYOUT_SETTLED", label: "Payout" },
+  { value: "FEE_REFUNDED", label: "Fee refunded" },
+  { value: "SELLER_STRIKE", label: "Seller strike" },
+  { value: "SESSION_EXPIRED", label: "Session expired" },
+  { value: "SESSION_ABANDONED", label: "Session abandoned" },
   { value: "PATCH_PASSED", label: "Patch passed" },
   { value: "PATCH_FAILED", label: "Patch failed" },
+  { value: "PATCH_INCONCLUSIVE", label: "Patch inconclusive" },
   { value: "BOUNTY_CLOSED", label: "Bounty closed" },
+  { value: "BOUNTY_FORCE_CLOSED", label: "Bounty force-closed" },
 ] as const;

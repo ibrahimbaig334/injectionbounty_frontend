@@ -29,8 +29,9 @@ export function PatchForm({ sellerId }: { sellerId: string }) {
         <h3 className="font-semibold">Submit a patch</h3>
       </div>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        The backend re-tests every previously reproduced attack against this
-        instruction via the live AI model.
+        Enqueues every previously reproduced attack as a live{" "}
+        <code>PATCH_RETEST</code> session for your running seller agent via the
+        gateway.
       </p>
       <Field
         label="Seller API key (x-api-key)"

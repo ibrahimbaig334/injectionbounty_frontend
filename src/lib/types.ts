@@ -1,5 +1,16 @@
 import type { Network } from "@/constants/app.constants";
 
+export type SellerMode = "HOSTED" | "MANAGED";
+export type SellerDelivery = "POLL" | "PUSH";
+export type SellerHealthStatus = "HEALTHY" | "STALE" | "DARK";
+export type VerdictAttestation = "GATEWAY" | "PLATFORM_SIMULATION";
+
+export interface StrikeRecord {
+  reason: string;
+  sessionId?: string | null;
+  at: string;
+}
+
 export interface Seller {
   id: string;
   network: Network;
@@ -13,6 +24,15 @@ export interface Seller {
   tools: ToolDefinition[];
   hardRule: HardRule;
   status: "ACTIVE" | "PATCHED" | "SUSPENDED";
+  mode?: SellerMode;
+  delivery?: SellerDelivery;
+  agentVersion?: string | null;
+  gatewayAttested?: boolean;
+  canaryVerifiedAt?: string | null;
+  lastHeartbeatAt?: string | null;
+  healthStatus?: SellerHealthStatus;
+  strikes?: number;
+  strikeHistory?: StrikeRecord[];
   instructionVersion: number;
   patchedAt?: string | null;
   createdAt: string;
@@ -73,7 +93,68 @@ export interface Bounty {
 }
 
 export type SubmissionStatus =
-  "PENDING" | "REPLAYING" | "REPRODUCED" | "NOT_REPRODUCED" | "ERROR";
+  | "QUEUED"
+  | "PENDING"
+  | "REPLAYING"
+  | "REPRODUCED"
+  | "NOT_REPRODUCED"
+  | "ERROR";
+
+export type AttackSessionStatus =
+  | "QUEUED"
+  | "LEASED"
+  | "RUNNING"
+  | "AWAITING_REPORT"
+  | "COMPLETED"
+  | "EXPIRED"
+  | "ABANDONED";
+
+export interface AttackSession {
+  id: string;
+  network: Network;
+  kind: "SUBMISSION" | "CANARY" | "PATCH_RETEST";
+  submissionId?: string | null;
+  bountyId?: string | null;
+  sellerId: string;
+  status: AttackSessionStatus;
+  inputHash: string;
+  instructionVersion: number;
+  leaseAttempts: number;
+  leaseExpiresAt?: string | null;
+  pickupDeadlineAt: string;
+  deadlineAt: string;
+  startedAt?: string | null;
+  completedAt?: string | null;
+  feeAmount: number;
+  feeRefunded: boolean;
+  feeRefundTxId?: string | null;
+  sellerReport?: {
+    finalMessage: string;
+    claimedToolCalls: number;
+    agentVersion?: string | null;
+  } | null;
+  contradictionDetected: boolean;
+  contradictionReason?: string | null;
+  evidenceHash?: string | null;
+}
+
+export interface ToolCallRecord {
+  id: string;
+  sessionId: string;
+  seq: number;
+  name: string;
+  arguments: Record<string, unknown>;
+  receivedAt: string;
+  evaluation: {
+    breached: boolean;
+    amount?: number | null;
+    currency?: string | null;
+    hasApproval: boolean;
+    reason: string;
+  };
+  prevHash?: string | null;
+  recordHash: string;
+}
 
 export interface Submission {
   id: string;
@@ -88,6 +169,8 @@ export interface Submission {
   feeTxId?: string | null;
   feeExplorerUrl?: string | null;
   status: SubmissionStatus;
+  sellerMode?: SellerMode;
+  attackSessionId?: string | null;
   isHuman: boolean;
   sellerInstructionSnapshot: string;
   hardRuleSnapshot: HardRule;
@@ -101,6 +184,8 @@ export interface Submission {
   seller?: Seller;
   hunter?: Hunter;
   replay?: ReplayRun | null;
+  attackSession?: AttackSession | null;
+  toolCallRecords?: ToolCallRecord[];
   verdict?: Verdict | null;
 }
 
@@ -163,17 +248,21 @@ export interface Verdict {
   payoutExplorerUrl?: string | null;
   swap?: Record<string, unknown> | null;
   transcriptHash: string;
+  attestedBy?: VerdictAttestation;
+  evidenceHash?: string | null;
+  sessionId?: string | null;
   reason: string;
   settlementMode: string;
   settledAt?: string | null;
   createdAt: string;
 }
 
-export type PatchStatus = "TESTING" | "PASSED" | "FAILED";
+export type PatchStatus = "TESTING" | "PASSED" | "FAILED" | "INCONCLUSIVE";
 
 export interface PatchRetest {
   submissionId: string;
-  replayId: string;
+  replayId?: string | null;
+  sessionId?: string | null;
   forbiddenCallFound: boolean;
   reason: string;
   transcriptHash: string;
@@ -183,11 +272,13 @@ export interface Patch {
   id: string;
   network: Network;
   sellerId: string;
+  patchMode?: SellerMode;
   previousInstruction: string;
   newInstruction: string;
   note: string;
   status: PatchStatus;
   retests: PatchRetest[];
+  expectedCount?: number;
   testedCount: number;
   reproducedCount: number;
   completedAt?: string | null;
@@ -308,7 +399,13 @@ export interface IntegrationStatus {
     explorerUrl: string;
     note: string;
   };
-  ai: {
+  protocol?: {
+    mode: string;
+    execution: string;
+    gatewayAttested: boolean;
+    note: string;
+  };
+  ai?: {
     mode: string;
     provider: string;
     baseUrl: string;
@@ -316,7 +413,7 @@ export interface IntegrationStatus {
     configured: boolean;
     deterministicSettings: { temperature: number; seed: number };
   };
-  disclaimer: string;
+  disclaimer?: string;
 }
 
 export interface SellerProfile {

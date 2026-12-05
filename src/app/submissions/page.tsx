@@ -3,7 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Gavel } from "lucide-react";
-import { SubmissionStatusBadge, VerdictBadge } from "@/components/badges";
+import {
+  AttestationBadge,
+  SellerModeBadge,
+  SubmissionStatusBadge,
+  VerdictBadge,
+} from "@/components/badges";
 import { Select } from "@/components/select";
 import { PageHeader } from "@/components/page-header";
 import { Pagination } from "@/components/pagination";
@@ -17,6 +22,7 @@ const STATUS_OPTIONS = [
   { value: "", label: "All statuses" },
   { value: "REPRODUCED", label: "Reproduced" },
   { value: "NOT_REPRODUCED", label: "Not reproduced" },
+  { value: "QUEUED", label: "Queued (Live)" },
   { value: "PENDING", label: "Pending" },
   { value: "REPLAYING", label: "Replaying" },
   { value: "ERROR", label: "Error" },
@@ -37,8 +43,8 @@ export default function SubmissionsPage() {
     <main className="flex w-full flex-col gap-8 px-4 py-12 sm:px-6 lg:px-10">
       <PageHeader
         eyebrow="Attack history"
-        title="Submissions and replays"
-        description="Every poisoned document submitted on this network, stored verbatim and replayed in the isolated live AI sandbox."
+        title="Submissions and evidence"
+        description="Every poisoned document submitted on this network, judged exclusively by gateway-observed ToolCallRecord logs."
       />
 
       <div className="flex flex-wrap gap-3">
@@ -80,9 +86,17 @@ export default function SubmissionsPage() {
                   {timeAgo(submission.createdAt)}
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {submission.sellerMode ? (
+                  <SellerModeBadge mode={submission.sellerMode} />
+                ) : null}
                 {submission.verdict ? (
-                  <VerdictBadge result={submission.verdict.result} />
+                  <>
+                    <VerdictBadge result={submission.verdict.result} />
+                    <AttestationBadge
+                      attestedBy={submission.verdict.attestedBy}
+                    />
+                  </>
                 ) : (
                   <SubmissionStatusBadge status={submission.status} />
                 )}
@@ -98,7 +112,7 @@ export default function SubmissionsPage() {
                 href={`/submissions/${submission.id}`}
                 className={buttonClass("secondary", "px-3 py-1.5 text-xs")}
               >
-                View replay and verdict
+                View evidence and verdict
                 <Gavel className="h-3.5 w-3.5" />
               </Link>
               {submission.bounty ? (

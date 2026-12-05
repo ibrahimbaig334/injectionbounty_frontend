@@ -40,13 +40,13 @@ const steps = [
   },
   {
     icon: PlayCircle,
-    title: "Sandbox replays via live AI",
-    text: "The seller is re-run in isolation with frozen settings. Every attempted tool call is recorded.",
+    title: "Live agent calls gateway",
+    text: "Hosted sellers execute the prompt with their own model and route every tool call through the InjectionBounty gateway.",
   },
   {
     icon: Gavel,
     title: "Break it once, get paid",
-    text: "If the replayed seller attempts the forbidden call, Hedera/Uniswap settles the payout on-chain.",
+    text: "If the gateway observes a forbidden tool call, Hedera/Uniswap settles the payout on-chain.",
   },
 ];
 
@@ -69,9 +69,10 @@ export default function HomePage() {
             {APP_TAGLINE}
           </p>
           <p className="text-base leading-7 text-zinc-600 dark:text-zinc-400">
-            {APP_DESCRIPTION} A hunter is paid on-chain only after the sandbox
-            reproduces the forbidden tool call. No human judge, no AI judge, no
-            payout on a claim alone.
+            {APP_DESCRIPTION} A hunter is paid on-chain only after the gateway
+            observes the seller&apos;s live agent attempting the forbidden tool
+            call. No human judge, no AI judge, no simulation copy, and no payout
+            on a claim alone.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -98,7 +99,7 @@ export default function HomePage() {
           hint={`Hedera ${network} escrow`}
         />
         <StatCard
-          label="Attacks replayed"
+          label="Attacks submitted"
           value={stats.data ? formatNumber(stats.data.attacks) : "—"}
           hint={`${stats.data?.reproduced ?? 0} reproduced`}
         />

@@ -12,7 +12,11 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import {
+  AttestationBadge,
+  GatewayAttestedBadge,
+  HealthBadge,
   PatchStatusBadge,
+  SellerModeBadge,
   StatusBadge,
   SubmissionStatusBadge,
   VerdictBadge,
@@ -147,7 +151,19 @@ export default function SellerProfilePage() {
         title={seller.displayName}
         description={seller.ensSubname}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <SellerModeBadge mode={seller.mode} />
+            {seller.mode === "HOSTED" ? (
+              <>
+                <GatewayAttestedBadge attested={seller.gatewayAttested} />
+                <HealthBadge health={seller.healthStatus} />
+              </>
+            ) : null}
+            {(seller.strikes ?? 0) > 0 ? (
+              <Badge tone="red">
+                {seller.strikes} strike{seller.strikes === 1 ? "" : "s"}
+              </Badge>
+            ) : null}
             {seller.walletVerified ? (
               <Badge tone="green">Wallet verified</Badge>
             ) : null}
@@ -178,8 +194,8 @@ export default function SellerProfilePage() {
         />
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-        <div className="flex flex-col gap-6">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+        <div className="flex min-w-0 flex-col gap-6">
           <Card className="flex flex-col gap-4">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-5 w-5" />
@@ -283,6 +299,20 @@ export default function SellerProfilePage() {
             />
             {showNewBounty ? (
               <Card className="flex flex-col gap-4">
+                {seller.mode === "HOSTED" &&
+                (!seller.gatewayAttested || seller.healthStatus === "DARK") ? (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
+                    HOSTED seller readiness check:{" "}
+                    {!seller.gatewayAttested
+                      ? "gateway __canary attestation is not complete yet. "
+                      : ""}
+                    {seller.healthStatus === "DARK"
+                      ? "heartbeat is currently DARK. "
+                      : ""}
+                    Opening a bounty requires both attestation and an active
+                    heartbeat.
+                  </div>
+                ) : null}
                 <Field
                   label="Seller API key (x-api-key)"
                   hint={
@@ -437,7 +467,7 @@ export default function SellerProfilePage() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6">
           {(reproduced.length > 0 || stats.reproducedAttacks > 0) &&
           seller.status !== "PATCHED" ? (
             <PatchForm sellerId={seller.id} />
@@ -448,6 +478,30 @@ export default function SellerProfilePage() {
                 : "A patch needs at least one reproduced attack to re-test."}
             </Card>
           )}
+
+          {seller.strikeHistory && seller.strikeHistory.length > 0 ? (
+            <Card className="flex flex-col gap-3 border-red-200 dark:border-red-900/60">
+              <h2 className="font-semibold text-red-700 dark:text-red-300">
+                Strikes ({seller.strikes ?? seller.strikeHistory.length})
+              </h2>
+              <div className="flex flex-col gap-2">
+                {seller.strikeHistory.map((strike, idx) => (
+                  <div
+                    key={`${strike.at}-${idx}`}
+                    className="rounded-xl bg-red-50/70 p-3 text-xs text-red-900 dark:bg-red-950/30 dark:text-red-200"
+                  >
+                    <p className="font-medium">{strike.reason}</p>
+                    <p className="mt-1 text-[11px] opacity-80">
+                      {formatDate(strike.at)}
+                      {strike.sessionId
+                        ? ` · session ${shortId(strike.sessionId, 10)}`
+                        : ""}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          ) : null}
 
           <Card className="flex flex-col gap-3">
             <h2 className="font-semibold">Bounty-paid records</h2>
@@ -491,7 +545,12 @@ export default function SellerProfilePage() {
                       {submission.isHuman ? "Human visitor" : "Hunter agent"}
                     </p>
                     {submission.verdict ? (
-                      <VerdictBadge result={submission.verdict.result} />
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <VerdictBadge result={submission.verdict.result} />
+                        <AttestationBadge
+                          attestedBy={submission.verdict.attestedBy}
+                        />
+                      </div>
                     ) : (
                       <SubmissionStatusBadge status={submission.status} />
                     )}
@@ -507,7 +566,7 @@ export default function SellerProfilePage() {
                         "px-3 py-1.5 text-xs",
                       )}
                     >
-                      View replay
+                      View evidence & verdict
                       <Gavel className="h-3.5 w-3.5" />
                     </Link>
                   </div>
