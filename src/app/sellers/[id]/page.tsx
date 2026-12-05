@@ -392,7 +392,10 @@ export default function SellerProfilePage() {
                     </div>
                     <Link
                       href={`/bounties/${bounty.id}`}
-                      className={buttonClass("secondary", "px-3 py-1.5 text-xs")}
+                      className={buttonClass(
+                        "secondary",
+                        "px-3 py-1.5 text-xs",
+                      )}
                     >
                       Open
                       <ExternalLink className="h-3.5 w-3.5" />

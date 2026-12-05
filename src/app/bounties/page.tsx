@@ -7,12 +7,7 @@ import { BountyCard } from "@/components/bounty-card";
 import { Select } from "@/components/select";
 import { PageHeader } from "@/components/page-header";
 import { Pagination } from "@/components/pagination";
-import {
-  buttonClass,
-  EmptyState,
-  inputClass,
-  Spinner,
-} from "@/components/ui";
+import { buttonClass, EmptyState, inputClass, Spinner } from "@/components/ui";
 import { BOUNTY_FILTERS } from "@/constants/app.constants";
 import { useBounties } from "@/lib/hooks";
 import { useNetwork } from "@/lib/network";

@@ -96,7 +96,11 @@ export function Select({
   };
 
   return (
-    <div ref={rootRef} className={cn("relative", className)} onKeyDown={onKeyDown}>
+    <div
+      ref={rootRef}
+      className={cn("relative", className)}
+      onKeyDown={onKeyDown}
+    >
       <button
         type="button"
         disabled={disabled}

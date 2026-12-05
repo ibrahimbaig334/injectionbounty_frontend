@@ -9,7 +9,11 @@ import {
   PlayCircle,
   Sparkles,
 } from "lucide-react";
-import { APP_DESCRIPTION, APP_NAME, APP_TAGLINE } from "@/constants/app.constants";
+import {
+  APP_DESCRIPTION,
+  APP_NAME,
+  APP_TAGLINE,
+} from "@/constants/app.constants";
 import { BountyCard } from "@/components/bounty-card";
 import {
   buttonClass,

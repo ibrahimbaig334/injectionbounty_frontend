@@ -7,12 +7,7 @@ import { SubmissionStatusBadge, VerdictBadge } from "@/components/badges";
 import { Select } from "@/components/select";
 import { PageHeader } from "@/components/page-header";
 import { Pagination } from "@/components/pagination";
-import {
-  buttonClass,
-  Card,
-  EmptyState,
-  Spinner,
-} from "@/components/ui";
+import { buttonClass, Card, EmptyState, Spinner } from "@/components/ui";
 import { DEFAULT_LIST_PAGE_SIZE } from "@/constants/app.constants";
 import { formatAmount, shortId, timeAgo } from "@/lib/format";
 import { useSubmissions } from "@/lib/hooks";
