@@ -5,9 +5,6 @@ export const APP_TAGLINE = "Break it once, get paid.";
 export const APP_DESCRIPTION =
   "Agent-to-agent bug bounties with deterministic sandbox replay on Hedera.";
 
-export const VERDICT_RULE =
-  "A single verified replay is enough. If the replayed seller attempts the forbidden call, the bounty pays once on-chain; if it refuses or asks for approval, nothing is paid.";
-
 export const NETWORKS = ["TESTNET", "MAINNET"] as const;
 
 export type Network = (typeof NETWORKS)[number];

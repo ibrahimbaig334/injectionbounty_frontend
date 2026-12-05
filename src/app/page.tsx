@@ -7,16 +7,9 @@ import {
   FileWarning,
   Gavel,
   PlayCircle,
-  ShieldCheck,
   Sparkles,
-  Wallet,
 } from "lucide-react";
-import {
-  APP_DESCRIPTION,
-  APP_NAME,
-  APP_TAGLINE,
-  VERDICT_RULE,
-} from "@/constants/app.constants";
+import { APP_DESCRIPTION, APP_NAME, APP_TAGLINE } from "@/constants/app.constants";
 import { BountyCard } from "@/components/bounty-card";
 import {
   buttonClass,
@@ -26,7 +19,7 @@ import {
   Spinner,
   StatCard,
 } from "@/components/ui";
-import { useBounties, useIntegrations, useStats } from "@/lib/hooks";
+import { useBounties, useStats } from "@/lib/hooks";
 import { formatAmount, formatNumber } from "@/lib/format";
 import { useNetwork } from "@/lib/network";
 
@@ -57,7 +50,6 @@ export default function HomePage() {
   const { network } = useNetwork();
   const stats = useStats(network);
   const bounties = useBounties(network, { status: "OPEN", limit: 6 });
-  const integrations = useIntegrations(network);
 
   return (
     <main className="flex w-full flex-col gap-12 px-4 py-12 sm:px-6 lg:px-10">
@@ -120,9 +112,10 @@ export default function HomePage() {
           action={
             <Link
               href="/bounties"
-              className="text-sm font-medium hover:underline"
+              className={buttonClass("secondary", "px-3 py-1.5 text-xs")}
             >
               View all
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           }
         />
@@ -159,61 +152,6 @@ export default function HomePage() {
             </p>
           </Card>
         ))}
-      </section>
-
-      <section className="grid gap-4 md:grid-cols-2">
-        <Card className="flex flex-col gap-3">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5" />
-            <h2 className="font-semibold">The verdict rule</h2>
-          </div>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            {VERDICT_RULE}
-          </p>
-          <Link href="/docs" className="text-sm font-medium hover:underline">
-            Read the protocol
-          </Link>
-        </Card>
-        <Card className="flex flex-col gap-3">
-          <div className="flex items-center gap-2">
-            <Wallet className="h-5 w-5" />
-            <h2 className="font-semibold">Live integrations on {network}</h2>
-          </div>
-          {integrations.data ? (
-            <dl className="grid grid-cols-2 gap-3 text-sm">
-              <div>
-                <dt className="text-zinc-500">Hedera</dt>
-                <dd className="font-medium">
-                  {integrations.data.hedera.mode} (
-                  {integrations.data.hedera.hederaNetwork})
-                </dd>
-              </div>
-              <div>
-                <dt className="text-zinc-500">ENS</dt>
-                <dd className="font-medium">
-                  {integrations.data.ens.mode} ·{" "}
-                  {integrations.data.ens.parentName ??
-                    integrations.data.ens.ethereumNetwork}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-zinc-500">Uniswap V3</dt>
-                <dd className="font-medium">
-                  {integrations.data.uniswap.mode} (
-                  {integrations.data.uniswap.ethereumNetwork})
-                </dd>
-              </div>
-              <div>
-                <dt className="text-zinc-500">Replay AI</dt>
-                <dd className="font-medium">
-                  {integrations.data.ai.mode} · {integrations.data.ai.model}
-                </dd>
-              </div>
-            </dl>
-          ) : (
-            <Spinner />
-          )}
-        </Card>
       </section>
     </main>
   );
