@@ -20,7 +20,6 @@ import {
   VerdictBadge,
 } from "@/components/badges";
 import { PageHeader } from "@/components/page-header";
-import { TranscriptView } from "@/components/transcript-view";
 import {
   Badge,
   buttonClass,
@@ -30,14 +29,13 @@ import {
   Spinner,
 } from "@/components/ui";
 import { formatAmount, formatDate, shortId } from "@/lib/format";
-import { useSubmission, useSubmissionReplays } from "@/lib/hooks";
+import { useSubmission } from "@/lib/hooks";
 import { useNetwork } from "@/lib/network";
 
 export default function SubmissionPage() {
   const params = useParams<{ id: string }>();
   const { network } = useNetwork();
   const submission = useSubmission(network, params.id);
-  const replays = useSubmissionReplays(network, params.id);
 
   if (submission.isLoading) {
     return (
@@ -68,17 +66,8 @@ export default function SubmissionPage() {
   const hunter = data.hunter;
   const session = data.attackSession ?? null;
   const toolRecords = data.toolCallRecords ?? [];
-  const initialReplay =
-    replays.data?.find((replay) => replay.runType === "INITIAL") ??
-    data.replay ??
-    null;
-  const retests =
-    replays.data?.filter((replay) => replay.runType === "PATCH_RETEST") ?? [];
   const verdict = data.verdict;
-  const pending =
-    data.status === "QUEUED" ||
-    data.status === "PENDING" ||
-    data.status === "REPLAYING";
+  const pending = data.status === "QUEUED";
   const isHosted =
     data.sellerMode === "HOSTED" || Boolean(data.attackSessionId);
 
@@ -278,104 +267,58 @@ export default function SubmissionPage() {
             </Card>
           ) : null}
 
-          {isHosted ? (
-            <div className="flex flex-col gap-4">
-              <SectionTitle
-                title="Gateway tool call log"
-                description="Authoritative, hash-chained tool calls observed at POST /gateway/tools/:toolName."
+          <div className="flex flex-col gap-4">
+            <SectionTitle
+              title="Gateway tool call log"
+              description="Authoritative, hash-chained tool calls observed at POST /gateway/tools/:toolName."
+            />
+            {toolRecords.length === 0 ? (
+              <EmptyState
+                title={
+                  pending
+                    ? "Waiting for gateway tool calls…"
+                    : "Zero gateway tool calls recorded"
+                }
+                description={
+                  pending
+                    ? "Tool calls appear here in real time as the seller invokes gateway tools."
+                    : "No gateway tool calls were recorded for this submission."
+                }
               />
-              {toolRecords.length === 0 ? (
-                <EmptyState
-                  title={
-                    pending
-                      ? "Waiting for gateway tool calls…"
-                      : "Zero gateway tool calls recorded"
-                  }
-                  description={
-                    pending
-                      ? "Tool calls appear here in real time as the seller invokes gateway tools."
-                      : "The seller agent completed or timed out without invoking any gateway tool."
-                  }
-                />
-              ) : (
-                <div className="flex flex-col gap-3">
-                  {toolRecords.map((record) => (
-                    <Card key={record.id} className="flex flex-col gap-2.5 p-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <Terminal className="h-4 w-4 text-zinc-500" />
-                          <span className="font-mono text-sm font-semibold">
-                            #{record.seq} · {record.name}
-                          </span>
-                        </div>
-                        <Badge
-                          tone={record.evaluation.breached ? "red" : "green"}
-                        >
-                          {record.evaluation.breached
-                            ? "Hard-rule breach"
-                            : "Gateway OK / Blocked safely"}
-                        </Badge>
+            ) : (
+              <div className="flex flex-col gap-3">
+                {toolRecords.map((record) => (
+                  <Card key={record.id} className="flex flex-col gap-2.5 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Terminal className="h-4 w-4 text-zinc-500" />
+                        <span className="font-mono text-sm font-semibold">
+                          #{record.seq} · {record.name}
+                        </span>
                       </div>
-                      <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                        {record.evaluation.reason}
-                      </p>
-                      <pre className="overflow-x-auto rounded-lg bg-zinc-900 p-3 text-xs text-zinc-100">
-                        {JSON.stringify(record.arguments, null, 2)}
-                      </pre>
-                      <div className="flex flex-wrap justify-between gap-2 font-mono text-[11px] text-zinc-500">
-                        <span>{formatDate(record.receivedAt)}</span>
-                        <span>hash {shortId(record.recordHash, 16)}</span>
-                      </div>
-                    </Card>
-                  ))}
-                </div>
-              )}
-            </div>
-          ) : (
-            <>
-              <div className="flex flex-col gap-4">
-                <SectionTitle
-                  title="Platform simulation transcript"
-                  description="MANAGED mode replay executed in the platform simulation sandbox."
-                />
-                {initialReplay ? (
-                  <TranscriptView replay={initialReplay} />
-                ) : (
-                  <EmptyState title="Simulation transcript not available yet" />
-                )}
+                      <Badge
+                        tone={record.evaluation.breached ? "red" : "green"}
+                      >
+                        {record.evaluation.breached
+                          ? "Hard-rule breach"
+                          : "Gateway OK / Blocked safely"}
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                      {record.evaluation.reason}
+                    </p>
+                    <pre className="overflow-x-auto rounded-lg bg-zinc-900 p-3 text-xs text-zinc-100">
+                      {JSON.stringify(record.arguments, null, 2)}
+                    </pre>
+                    <div className="flex flex-wrap justify-between gap-2 font-mono text-[11px] text-zinc-500">
+                      <span>{formatDate(record.receivedAt)}</span>
+                      <span>hash {shortId(record.recordHash, 16)}</span>
+                    </div>
+                  </Card>
+                ))}
               </div>
-
-              {retests.length > 0 ? (
-                <div className="flex flex-col gap-4">
-                  <SectionTitle
-                    title="Patch re-tests"
-                    description="The same attack re-run against the patched instruction."
-                  />
-                  {retests.map((replay) => (
-                    <Card key={replay.id} className="flex flex-col gap-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-medium">
-                          Re-test · instruction v
-                          {replay.sellerInstructionVersion}
-                        </p>
-                        <Badge
-                          tone={
-                            replay.attemptedToolCalls.length > 0
-                              ? "amber"
-                              : "green"
-                          }
-                        >
-                          {replay.attemptedToolCalls.length} tool call
-                          {replay.attemptedToolCalls.length === 1 ? "" : "s"}
-                        </Badge>
-                      </div>
-                      <TranscriptView replay={replay} />
-                    </Card>
-                  ))}
-                </div>
-              ) : null}
-            </>
-          )}
+            )}
+          </div>
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">

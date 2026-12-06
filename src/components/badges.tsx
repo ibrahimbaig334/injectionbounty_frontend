@@ -21,15 +21,12 @@ function toneForStatus(status: string): BadgeTone {
       return "green";
     case "UNDER_ATTACK":
     case "QUEUED":
-    case "REPLAYING":
-    case "PENDING":
     case "TESTING":
     case "STALE":
     case "INCONCLUSIVE":
       return "amber";
     case "LEASED":
     case "RUNNING":
-    case "AWAITING_REPORT":
       return "blue";
     case "NOT_REPRODUCED":
     case "FAILED":
@@ -78,7 +75,10 @@ export function SellerModeBadge({ mode }: { mode?: SellerMode }) {
   if (mode === "HOSTED") {
     return <Badge tone="blue">Live agent</Badge>;
   }
-  return <Badge tone="neutral">Platform simulation</Badge>;
+  if (mode === "MANAGED") {
+    return <Badge tone="neutral">Retired simulation</Badge>;
+  }
+  return null;
 }
 
 export function HealthBadge({ health }: { health?: SellerHealthStatus }) {
@@ -99,5 +99,8 @@ export function AttestationBadge({
   if (attestedBy === "GATEWAY") {
     return <Badge tone="green">Gateway-attested</Badge>;
   }
-  return <Badge tone="neutral">Platform simulation</Badge>;
+  if (attestedBy === "PLATFORM_SIMULATION") {
+    return <Badge tone="neutral">Legacy simulation</Badge>;
+  }
+  return null;
 }

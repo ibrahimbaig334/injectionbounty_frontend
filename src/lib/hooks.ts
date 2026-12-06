@@ -19,7 +19,6 @@ import type {
   Paginated,
   Patch,
   PublicLogEntry,
-  ReplayRun,
   Seller,
   SellerProfile,
   Stats,
@@ -121,11 +120,7 @@ export function useSubmission(network: Network, id: string) {
     enabled: Boolean(id),
     refetchInterval: (query) => {
       const status = query.state.data?.status;
-      return status === "QUEUED" ||
-        status === "PENDING" ||
-        status === "REPLAYING"
-        ? 1500
-        : false;
+      return status === "QUEUED" ? 1500 : false;
     },
   });
 }
@@ -141,15 +136,6 @@ export function useSubmissions(
         network,
         query: params,
       }),
-  });
-}
-
-export function useSubmissionReplays(network: Network, id: string) {
-  return useQuery({
-    queryKey: ["submission-replays", network, id],
-    queryFn: () =>
-      apiFetch<ReplayRun[]>(`/submissions/${id}/replays`, { network }),
-    enabled: Boolean(id),
   });
 }
 

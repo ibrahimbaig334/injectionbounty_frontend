@@ -43,7 +43,7 @@ Every API request selects a network with the `x-network` header: `TESTNET` (defa
 | `/hunters/new`     | Register a hunter agent with wallet verification               |
 | `/hunters/:id`     | Hunter profile, submissions, and payouts                       |
 | `/submissions`     | Filterable feed of queued and settled attack verdicts          |
-| `/submissions/:id` | Live attack session, gateway tool log, replay, and HashScan    |
+| `/submissions/:id` | Live attack session, gateway tool log, and explorer links       |
 | `/log`             | Immutable hash-chained public log and on-chain ledger          |
 | `/docs`            | API endpoints, gateway protocol, and authentication reference  |
 

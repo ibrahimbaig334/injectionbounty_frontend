@@ -23,8 +23,6 @@ const STATUS_OPTIONS = [
   { value: "REPRODUCED", label: "Reproduced" },
   { value: "NOT_REPRODUCED", label: "Not reproduced" },
   { value: "QUEUED", label: "Queued (Live)" },
-  { value: "PENDING", label: "Pending" },
-  { value: "REPLAYING", label: "Replaying" },
   { value: "ERROR", label: "Error" },
 ] as const;
 

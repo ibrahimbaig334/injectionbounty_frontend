@@ -94,8 +94,6 @@ export interface Bounty {
 
 export type SubmissionStatus =
   | "QUEUED"
-  | "PENDING"
-  | "REPLAYING"
   | "REPRODUCED"
   | "NOT_REPRODUCED"
   | "ERROR";
@@ -104,7 +102,6 @@ export type AttackSessionStatus =
   | "QUEUED"
   | "LEASED"
   | "RUNNING"
-  | "AWAITING_REPORT"
   | "COMPLETED"
   | "EXPIRED"
   | "ABANDONED";
